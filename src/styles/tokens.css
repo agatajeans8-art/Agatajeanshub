@@ -113,11 +113,12 @@
   --status-brand-bg: var(--navy-50);
 
   /* Data viz — marinho e cinzas; verde só para série positiva */
+  /* ordem categórica fixa — separação validada (ΔE ≥ 26, inclusive daltonismo) */
   --chart-1: var(--navy-800);
-  --chart-2: var(--neutral-400);
-  --chart-3: var(--navy-300);
-  --chart-4: var(--neutral-200);
-  --chart-5: var(--navy-100);
+  --chart-2: var(--navy-300);
+  --chart-3: var(--navy-500);
+  --chart-4: var(--neutral-300);
+  --chart-5: var(--neutral-500);
   --chart-positive: var(--green-400);
   --chart-negative: var(--red-500);
   --chart-grid: var(--neutral-100);
@@ -129,7 +130,11 @@
   --glass-border: rgba(255, 255, 255, 0.9);
   --glass-panel: rgba(248, 248, 248, 0.78);
   --glass-dark-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
-  --glass-dark-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 100%);
+  --glass-dark-bg-hover: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
   --glass-dark-border: rgba(255, 255, 255, 0.26);
   --glass-divider: rgba(14, 17, 34, 0.08);
   --glass-item-hover: rgba(14, 17, 34, 0.06);
@@ -167,6 +172,9 @@
   --radius-2xl: 28px;
   --radius-3xl: 36px;
   --radius-pill: 999px;
+  --radius-table: 10px; /* cabeçalho de tabela */
+  --radius-mark: 4px; /* ponta arredondada de barras */
+  --radius-swatch: 2px; /* amostra de cor na legenda */
 
   --shadow-xs: 0 1px 2px rgba(14, 17, 34, 0.05);
   --shadow-sm: 0 1px 3px rgba(14, 17, 34, 0.06), 0 1px 2px rgba(14, 17, 34, 0.04);
@@ -176,10 +184,14 @@
   --shadow-focus: 0 0 0 3px rgba(31, 36, 66, 0.18);
   --shadow-focus-danger: 0 0 0 3px rgba(229, 72, 77, 0.18);
   --shadow-glass:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.05), 0 6px 18px -6px rgba(0, 0, 0, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-glass-dark: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 6px 18px -6px rgba(0, 0, 0, 0.45);
-  --shadow-glass-panel: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 48px -12px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 6px 18px -6px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-glass-dark:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 6px 18px -6px rgba(0, 0, 0, 0.45);
+  --shadow-glass-panel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 48px -12px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.06);
   --shadow-ring-card: 0 0 0 2px var(--neutral-0);
   --glass-blur: blur(18px) saturate(180%);
 
@@ -194,6 +206,7 @@
   --control-h-sm: 32px;
   --control-h-md: 40px;
   --control-h-lg: 48px;
+  --border-control: 1.5px;
 
   /* Tipografia */
   --font-display: 'Urbanist', ui-sans-serif, system-ui, sans-serif;

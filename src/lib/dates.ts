@@ -105,15 +105,7 @@ export function eachDay(r: Range): ISODate[] {
 
 // ---- presets de comparação ----
 export type PeriodPreset =
-  | 'hoje'
-  | 'ontem'
-  | 'semana'
-  | 'semana_passada'
-  | 'mes'
-  | 'mes_passado'
-  | 'ano'
-  | 'ano_passado'
-  | 'custom';
+  'hoje' | 'ontem' | 'semana' | 'semana_passada' | 'mes' | 'mes_passado' | 'ano' | 'ano_passado' | 'custom';
 
 export type ComparePreset = 'anterior' | 'ano_anterior' | 'custom';
 

@@ -5,3 +5,6 @@ src/types/database.ts
 .next
 node_modules
 package-lock.json
+PENDENCIAS.md
+PROGRESSO.md
+supabase/config.toml

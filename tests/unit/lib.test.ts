@@ -67,8 +67,14 @@ describe('datas no fuso de São Paulo', () => {
     expect(previousRange('semana', semana)).toEqual({ from: '2026-11-23', to: '2026-11-25' });
     const mes = presetRange('mes', '2026-03-31');
     expect(previousRange('mes', mes)).toEqual({ from: '2026-02-01', to: '2026-02-28' });
-    expect(previousRange('mes_passado', presetRange('mes_passado', ref))).toEqual({ from: '2026-10-01', to: '2026-10-31' });
-    expect(resolveComparison('ano', presetRange('ano', ref), 'anterior')).toEqual({ from: '2025-01-01', to: '2025-12-02' });
+    expect(previousRange('mes_passado', presetRange('mes_passado', ref))).toEqual({
+      from: '2026-10-01',
+      to: '2026-10-31',
+    });
+    expect(resolveComparison('ano', presetRange('ano', ref), 'anterior')).toEqual({
+      from: '2025-01-01',
+      to: '2025-12-02',
+    });
     expect(resolveComparison('custom', { from: '2026-11-10', to: '2026-11-19' }, 'anterior')).toEqual({
       from: '2026-10-31',
       to: '2026-11-09',
@@ -82,7 +88,10 @@ describe('datas no fuso de São Paulo', () => {
   it('dias úteis (seg–sáb, feriados)', () => {
     expect(businessDaysIn({ from: '2026-12-01', to: '2026-12-31' })).toBe(27);
     expect(
-      businessDaysIn({ from: '2026-12-01', to: '2026-12-31' }, { workingWeekdays: [1, 2, 3, 4, 5, 6], holidays: ['2026-12-25'] }),
+      businessDaysIn(
+        { from: '2026-12-01', to: '2026-12-31' },
+        { workingWeekdays: [1, 2, 3, 4, 5, 6], holidays: ['2026-12-25'] },
+      ),
     ).toBe(26);
   });
   it('formata dd/mm/aaaa', () => {
@@ -130,28 +139,41 @@ describe('pedidos de atacado', () => {
     qty,
   });
   it('identifica grades fechadas por cor', () => {
-    const lines = [...grid.map((s) => line('Azul', s, 2)), ...grid.slice(0, 5).map((s) => line('Black', s, 1))];
+    const lines = [
+      ...grid.map((s) => line('Azul', s, 2)),
+      ...grid.slice(0, 5).map((s) => line('Black', s, 1)),
+    ];
     const m = closedGridsByColor(lines, grid);
     expect(m.get('Azul')).toBe(2);
     expect(m.get('Black')).toBe(0);
   });
   it('aplica desconto de grade fechada só nas peças da grade', () => {
     const lines = grid.map((s) => line('Azul', s, s === '38' ? 2 : 1));
-    const priced = priceRefLines({ wholesale_price_cents: 10000, closed_grid_discount_bps: 500, grid_sizes: grid }, lines);
+    const priced = priceRefLines(
+      { wholesale_price_cents: 10000, closed_grid_discount_bps: 500, grid_sizes: grid },
+      lines,
+    );
     const total = priced.reduce((s, l) => s + l.total_cents, 0);
     expect(total).toBe(6 * 9500 + 10000);
   });
   it('faixa de quantidade', () => {
     const lines = [line('Azul', '38', 12)];
     const priced = priceRefLines(
-      { wholesale_price_cents: 10000, closed_grid_discount_bps: 0, grid_sizes: grid, tiers: [{ min_qty: 10, price_cents: 9000 }] },
+      {
+        wholesale_price_cents: 10000,
+        closed_grid_discount_bps: 0,
+        grid_sizes: grid,
+        tiers: [{ min_qty: 10, price_cents: 9000 }],
+      },
       lines,
     );
     expect(priced[0]!.total_cents).toBe(12 * 9000);
   });
   it('pedido mínimo por peças ou valor', () => {
     expect(checkMinimumOrder({ min_pieces: 10, min_value_cents: 0, mode: 'any' }, 9, 100000).ok).toBe(false);
-    expect(checkMinimumOrder({ min_pieces: 10, min_value_cents: 50000, mode: 'any' }, 9, 60000).ok).toBe(true);
+    expect(checkMinimumOrder({ min_pieces: 10, min_value_cents: 50000, mode: 'any' }, 9, 60000).ok).toBe(
+      true,
+    );
     expect(checkMinimumOrder({ min_pieces: 10, min_value_cents: 50000, mode: 'all' }, 12, 40000)).toEqual({
       ok: false,
       missingPieces: 0,
@@ -194,7 +216,9 @@ describe('metas e comissão', () => {
   });
   it('divide meta e calcula bônus', () => {
     expect(splitGoal(10_000_000, 3)).toEqual([3_333_334, 3_333_333, 3_333_333]);
-    expect(monthCommission({ rate_bps: 300, goal_bonus_bps: 50, goal_bonus_fixed_cents: 0 }, 4_000_000, 3_333_333)).toEqual({
+    expect(
+      monthCommission({ rate_bps: 300, goal_bonus_bps: 50, goal_bonus_fixed_cents: 0 }, 4_000_000, 3_333_333),
+    ).toEqual({
       base_cents: 120_000,
       bonus_cents: 20_000,
       total_cents: 140_000,
@@ -217,11 +241,18 @@ describe('RFM', () => {
   });
   it('calcula notas e mensagem', () => {
     const rows = computeRfm(
-      Array.from({ length: 10 }, (_, i) => ({ id: String(i), recency_days: i * 30, frequency: 10 - i, monetary_cents: (10 - i) * 1000 })),
+      Array.from({ length: 10 }, (_, i) => ({
+        id: String(i),
+        recency_days: i * 30,
+        frequency: 10 - i,
+        monetary_cents: (10 - i) * 1000,
+      })),
     );
     expect(rows.find((r) => r.id === '0')!.segment).toBe('campeoes');
     expect(rows.find((r) => r.id === '9')!.segment).toBe('perdidos');
-    expect(fillMessage('Oi, {nome}! Aqui é a {vendedora}.', { nome: 'Ana Paula', vendedora: 'Bia' })).toBe('Oi, Ana! Aqui é a Bia.');
+    expect(fillMessage('Oi, {nome}! Aqui é a {vendedora}.', { nome: 'Ana Paula', vendedora: 'Bia' })).toBe(
+      'Oi, Ana! Aqui é a Bia.',
+    );
   });
 });
 

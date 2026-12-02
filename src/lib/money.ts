@@ -53,10 +53,16 @@ export function pctChange(current: number, previous: number): number | null {
 }
 
 /** 12.345 → "+12,3%". */
-export function formatPct(p: number | null | undefined, opts: { sign?: boolean; digits?: number } = {}): string {
+export function formatPct(
+  p: number | null | undefined,
+  opts: { sign?: boolean; digits?: number } = {},
+): string {
   if (p === null || p === undefined || !Number.isFinite(p)) return '—';
   const { sign = true, digits = 1 } = opts;
-  const s = Math.abs(p).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const s = Math.abs(p).toLocaleString('pt-BR', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
   const prefix = p > 0 && sign ? '+' : p < 0 ? '-' : '';
   return `${prefix}${s}%`;
 }

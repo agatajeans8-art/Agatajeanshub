@@ -1,4 +1,11 @@
-import { type BusinessCalendar, DEFAULT_CALENDAR, addDays, businessDaysIn, endOfMonth, startOfMonth } from './dates';
+import {
+  type BusinessCalendar,
+  DEFAULT_CALENDAR,
+  addDays,
+  businessDaysIn,
+  endOfMonth,
+  startOfMonth,
+} from './dates';
 
 export interface GoalProgress {
   goal_cents: number;

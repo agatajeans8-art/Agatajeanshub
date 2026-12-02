@@ -2712,7 +2712,7 @@ export type Database = {
       }
       rfm_scores: {
         Args: Record<PropertyKey, never>
-        Returns: Database["public"]["Tables"]["mv_rfm"]["Row"][]
+        Returns: Database["public"]["Views"]["mv_rfm"]["Row"][]
       }
       rfm_segment: {
         Args: {

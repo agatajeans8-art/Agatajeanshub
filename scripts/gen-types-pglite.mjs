@@ -21,7 +21,9 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 const db = new PGlite({ extensions: { pg_trgm } });
 await db.exec(STUB);
 const dir = join(ROOT, 'supabase', 'migrations');
-for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) {
+for (const f of readdirSync(dir)
+  .filter((x) => x.endsWith('.sql'))
+  .sort()) {
   await db.exec(readFileSync(join(dir, f), 'utf8'));
 }
 
@@ -37,7 +39,10 @@ function tsType(udt, isArray = false) {
   const arr = isArray || udt.startsWith('_');
   let t;
   if (enumNames.has(base)) t = `Database["public"]["Enums"]["${base}"]`;
-  else if (['int2', 'int4', 'int8', 'float4', 'float8', 'numeric', 'integer', 'bigint', 'smallint'].includes(base)) t = 'number';
+  else if (
+    ['int2', 'int4', 'int8', 'float4', 'float8', 'numeric', 'integer', 'bigint', 'smallint'].includes(base)
+  )
+    t = 'number';
   else if (['bool', 'boolean'].includes(base)) t = 'boolean';
   else if (['json', 'jsonb'].includes(base)) t = 'Json';
   else if (base === 'void') t = 'undefined';
@@ -104,7 +109,9 @@ for (const [name, t] of [...tables].sort()) {
     views.push([name, t]);
     continue;
   }
-  const row = t.cols.map((c) => `          ${c.column_name}: ${tsType(c.udt_name)}${c.is_nullable === 'YES' ? ' | null' : ''}`);
+  const row = t.cols.map(
+    (c) => `          ${c.column_name}: ${tsType(c.udt_name)}${c.is_nullable === 'YES' ? ' | null' : ''}`,
+  );
   const ins = t.cols.map((c) => {
     if (c.is_generated === 'ALWAYS') return `          ${c.column_name}?: never`;
     const opt = c.is_nullable === 'YES' || c.column_default !== null || c.is_identity === 'YES';
@@ -137,7 +144,10 @@ const fns = (
                    order by p.proname`)
 ).rows;
 const typeNames = new Map(
-  (await db.query(`select oid::int as oid, typname from pg_type`)).rows.map((r) => [Number(r.oid), r.typname]),
+  (await db.query(`select oid::int as oid, typname from pg_type`)).rows.map((r) => [
+    Number(r.oid),
+    r.typname,
+  ]),
 );
 const seen = new Set();
 for (const f of fns) {
@@ -150,7 +160,8 @@ for (const f of fns) {
   const outCols = [];
   types.forEach((t, i) => {
     const m = modes[i];
-    if (m === 'i' || m === 'v' || m === 'b') inArgs.push({ name: names[i] || `arg${i}`, type: t, variadic: m === 'v' });
+    if (m === 'i' || m === 'v' || m === 'b')
+      inArgs.push({ name: names[i] || `arg${i}`, type: t, variadic: m === 'v' });
     if (m === 't' || m === 'o' || m === 'b') outCols.push({ name: names[i], type: t });
   });
   const firstDefault = inArgs.length - Number(f.pronargdefaults);
@@ -160,9 +171,9 @@ for (const f of fns) {
   let ret;
   if (outCols.length) {
     ret = `{\n${outCols.map((c) => `          ${c.name}: ${tsType(c.type)}`).join('\n')}\n        }[]`;
-  } else if (f.rettyptype === 'c' && tables.has(f.rettype)) {
+  } else if (f.rettyptype === 'c' && tables.get(f.rettype)?.type === 'BASE TABLE') {
     ret = `Database["public"]["Tables"]["${f.rettype}"]["Row"]${f.proretset ? '[]' : ''}`;
-  } else if (f.retrel && f.rettyptype === 'c') {
+  } else if (f.rettyptype === 'c' && tables.has(f.rettype)) {
     ret = `Database["public"]["Views"]["${f.rettype}"]["Row"]${f.proretset ? '[]' : ''}`;
   } else {
     ret = `${tsType(f.rettype)}${f.proretset ? '[]' : ''}`;

@@ -52,7 +52,14 @@ export const STATUS_TONE: Record<OrderStatus, Tone> = {
 /** Status em que o estoque está reservado (ainda não baixado). */
 export const RESERVING_STATUSES: OrderStatus[] = ['rascunho', 'aguardando_pagamento'];
 /** Status que contam como venda (pagos ou adiante). */
-export const PAID_STATUSES: OrderStatus[] = ['pago', 'em_separacao', 'conferido', 'embalado', 'enviado', 'entregue'];
+export const PAID_STATUSES: OrderStatus[] = [
+  'pago',
+  'em_separacao',
+  'conferido',
+  'embalado',
+  'enviado',
+  'entregue',
+];
 
 export function isPaid(s: OrderStatus): boolean {
   return PAID_STATUSES.includes(s);

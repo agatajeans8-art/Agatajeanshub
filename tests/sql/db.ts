@@ -86,7 +86,11 @@ export async function bootstrapStore(db: PGlite): Promise<DemoIds> {
   };
   const admin = await mk('Admin Agata', 'admin');
   const gerente = await mk('Gerente Loja', 'gerente');
-  const sellers = [await mk('Vendedora Um', 'vendedora'), await mk('Vendedora Dois', 'vendedora'), await mk('Vendedora Tres', 'vendedora')];
+  const sellers = [
+    await mk('Vendedora Um', 'vendedora'),
+    await mk('Vendedora Dois', 'vendedora'),
+    await mk('Vendedora Tres', 'vendedora'),
+  ];
   const cashier = await mk('Caixa Loja', 'caixa');
   const stock = await mk('Estoque Loja', 'estoque');
   return { store, admin, gerente, sellers, cashier, stock };

@@ -62,7 +62,14 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   gerente: ALL.filter((p) => p !== 'settings.sensitive' && p !== 'users' && p !== 'margin'),
   vendedora: ['products.view', 'stock.view', 'orders.create', 'customers.edit'],
   caixa: ['products.view', 'stock.view', 'pdv', 'cash', 'customers.edit'],
-  estoque: ['products.view', 'products.edit', 'stock.view', 'stock.move', 'orders.fulfill', 'orders.view_all'],
+  estoque: [
+    'products.view',
+    'products.edit',
+    'stock.view',
+    'stock.move',
+    'orders.fulfill',
+    'orders.view_all',
+  ],
 };
 
 export function can(role: Role | null | undefined, perm: Permission): boolean {

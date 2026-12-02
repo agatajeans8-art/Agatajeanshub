@@ -15,10 +15,34 @@ describe('migrations', () => {
     );
     const names = r.rows.map((x) => x.table_name);
     for (const t of [
-      'stores', 'profiles', 'suppliers', 'categories', 'collections', 'size_grids', 'products', 'product_variants',
-      'product_images', 'stock_balances', 'stock_movements', 'inventory_counts', 'inventory_count_items', 'customers',
-      'customer_consents', 'attribution', 'orders', 'order_items', 'order_status_history', 'payments', 'cash_sessions',
-      'cash_movements', 'goals', 'commission_rules', 'meta_events_queue', 'campaign_spend', 'audit_log', 'settings',
+      'stores',
+      'profiles',
+      'suppliers',
+      'categories',
+      'collections',
+      'size_grids',
+      'products',
+      'product_variants',
+      'product_images',
+      'stock_balances',
+      'stock_movements',
+      'inventory_counts',
+      'inventory_count_items',
+      'customers',
+      'customer_consents',
+      'attribution',
+      'orders',
+      'order_items',
+      'order_status_history',
+      'payments',
+      'cash_sessions',
+      'cash_movements',
+      'goals',
+      'commission_rules',
+      'meta_events_queue',
+      'campaign_spend',
+      'audit_log',
+      'settings',
     ]) {
       expect(names).toContain(t);
     }

@@ -25,7 +25,11 @@ beforeAll(async () => {
   ids = await bootstrapStore(db);
   const start = addDays(today, -40);
   await db.query(`select public.seed_demo_catalog($1, $2, $3::date)`, [ids.store, ids.stock, start]);
-  await db.query(`select public.seed_demo_customers($1, $2::uuid[], 40, $3::date)`, [ids.store, pgArray(ids.sellers), start]);
+  await db.query(`select public.seed_demo_customers($1, $2::uuid[], 40, $3::date)`, [
+    ids.store,
+    pgArray(ids.sellers),
+    start,
+  ]);
   for (let d = start; d <= today; d = addDays(d, 1)) {
     await db.query(`select public.seed_demo_day($1, $2::date, $3::uuid[], $4, $5, $6::date)`, [
       ids.store,
@@ -84,10 +88,17 @@ describe('KPIs conferidos contra o seed', () => {
       [from, today],
     );
     const k = await asUser(db, ids.admin, () =>
-      one<{ s: { current: { revenue_cents: number; orders: number; pieces: number; margin_cents: number | null } } }>(
-        `select public.kpi_summary($1, $2::date, $3::date, $4::date, $5::date) s`,
-        [ids.store, from, today, addDays(from, -31), addDays(from, -1)],
-      ),
+      one<{
+        s: {
+          current: { revenue_cents: number; orders: number; pieces: number; margin_cents: number | null };
+        };
+      }>(`select public.kpi_summary($1, $2::date, $3::date, $4::date, $5::date) s`, [
+        ids.store,
+        from,
+        today,
+        addDays(from, -31),
+        addDays(from, -1),
+      ]),
     );
     expect(String(k.s.current.revenue_cents)).toBe(expected.revenue);
     expect(k.s.current.orders).toBe(expected.orders);
@@ -98,7 +109,11 @@ describe('KPIs conferidos contra o seed', () => {
   it('soma da série diária = KPI do período', async () => {
     const from = addDays(today, -14);
     const series = await asUser(db, ids.gerente, () =>
-      q<{ revenue_cents: string }>(`select * from public.sales_series($1, $2::date, $3::date, 'day')`, [ids.store, from, today]),
+      q<{ revenue_cents: string }>(`select * from public.sales_series($1, $2::date, $3::date, 'day')`, [
+        ids.store,
+        from,
+        today,
+      ]),
     );
     const total = series.reduce((s, r) => s + Number(r.revenue_cents), 0);
     const k = await asUser(db, ids.gerente, () =>
@@ -189,7 +204,9 @@ describe('RLS', () => {
   });
 
   it('caixa só vê pedidos do PDV; estoque não vê rascunhos', async () => {
-    const c = await asUser(db, ids.cashier, () => q<{ channel: string }>(`select distinct channel from orders`));
+    const c = await asUser(db, ids.cashier, () =>
+      q<{ channel: string }>(`select distinct channel from orders`),
+    );
     expect(c.map((x) => x.channel)).toEqual(['pdv']);
     const s = await asUser(db, ids.stock, () =>
       q(`select id from orders where status in ('rascunho','aguardando_pagamento')`),
@@ -198,11 +215,16 @@ describe('RLS', () => {
   });
 
   it('anônimo não lê nada, mas abre o link público pelo token', async () => {
-    const token = await one<{ public_token: string }>(`select public_token from orders where channel = 'whatsapp' and status <> 'cancelado' limit 1`);
+    const token = await one<{ public_token: string }>(
+      `select public_token from orders where channel = 'whatsapp' and status <> 'cancelado' limit 1`,
+    );
     const r = await asUser(db, null, async () => ({
       orders: await q(`select id from orders`),
       customers: await q(`select id from customers`),
-      pub: await one<{ o: { code: string; items: unknown[] } | null }>(`select public.get_public_order($1) o`, [token.public_token]),
+      pub: await one<{ o: { code: string; items: unknown[] } | null }>(
+        `select public.get_public_order($1) o`,
+        [token.public_token],
+      ),
       bad: await one<{ o: unknown }>(`select public.get_public_order('x') o`),
     }));
     expect(r.orders).toEqual([]);
@@ -215,21 +237,25 @@ describe('RLS', () => {
   it('vendedora não altera a própria comissão nem o perfil', async () => {
     const seller = ids.sellers[0]!;
     await expect(
-      asUser(db, seller, () => db.query(`update profiles set commission_rate_bps = 9000 where id = $1`, [seller])),
+      asUser(db, seller, () =>
+        db.query(`update profiles set commission_rate_bps = 9000 where id = $1`, [seller]),
+      ),
     ).rejects.toThrow(/admin/);
   });
 
   it('ledger é imutável', async () => {
-    await expect(db.query(`delete from stock_movements where id = (select id from stock_movements limit 1)`)).rejects.toThrow(
-      /imutável/,
-    );
+    await expect(
+      db.query(`delete from stock_movements where id = (select id from stock_movements limit 1)`),
+    ).rejects.toThrow(/imutável/);
   });
 });
 
 describe('fluxo do pedido do WhatsApp', () => {
   it('reserva, valida mínimo, paga com baixa de estoque e cancela com estorno', async () => {
     const seller = ids.sellers[1]!;
-    const customer = await one<{ id: string }>(`select id from customers where seller_id = $1 limit 1`, [seller]);
+    const customer = await one<{ id: string }>(`select id from customers where seller_id = $1 limit 1`, [
+      seller,
+    ]);
     const variants = await q<{ id: string; available: number }>(
       `select v.id, b.available from product_variants v join stock_balances b on b.variant_id = v.id
         where b.available >= 3 order by v.sku limit 4`,
@@ -270,7 +296,9 @@ describe('fluxo do pedido do WhatsApp', () => {
       asUser(db, seller, () => db.query(`select public.change_order_status($1, 'pago')`, [orderId])),
     ).rejects.toThrow(/Pagamento/);
 
-    const order = await one<{ total_cents: number }>(`select total_cents from orders where id = $1`, [orderId]);
+    const order = await one<{ total_cents: number }>(`select total_cents from orders where id = $1`, [
+      orderId,
+    ]);
     await asUser(db, seller, async () => {
       await db.query(`select public.add_payment($1, 'pix', $2)`, [orderId, order.total_cents]);
       await db.query(`select public.change_order_status($1, 'pago')`, [orderId]);
@@ -294,13 +322,19 @@ describe('fluxo do pedido do WhatsApp', () => {
       [orderId],
     );
     expect(purchase.value_cents).toBe(String(Number(o.subtotal_cents) - Number(o.discount_cents)));
-    expect(Number(o.commission_cents)).toBe(Math.round((Number(o.subtotal_cents) - Number(o.discount_cents)) * 0.03));
+    expect(Number(o.commission_cents)).toBe(
+      Math.round((Number(o.subtotal_cents) - Number(o.discount_cents)) * 0.03),
+    );
 
     // vendedora não cancela pedido pago; gerente cancela e o estoque volta
     await expect(
-      asUser(db, seller, () => db.query(`select public.change_order_status($1, 'cancelado', 'teste')`, [orderId])),
+      asUser(db, seller, () =>
+        db.query(`select public.change_order_status($1, 'cancelado', 'teste')`, [orderId]),
+      ),
     ).rejects.toThrow(/gerência|negado/);
-    await asUser(db, ids.gerente, () => db.query(`select public.change_order_status($1, 'cancelado', 'teste')`, [orderId]));
+    await asUser(db, ids.gerente, () =>
+      db.query(`select public.change_order_status($1, 'cancelado', 'teste')`, [orderId]),
+    );
     const afterCancel = await q<{ variant_id: string; on_hand: number }>(
       `select variant_id, on_hand from stock_balances where variant_id = any($1::uuid[])`,
       [pgArray(variants.map((v) => v.id))],
@@ -308,20 +342,28 @@ describe('fluxo do pedido do WhatsApp', () => {
     for (const r of afterCancel) {
       expect(r.on_hand).toBe(before.find((x) => x.variant_id === r.variant_id)!.on_hand);
     }
-    const audit = await q(`select 1 from audit_log where action = 'pedido_cancelado' and entity_id = $1`, [orderId]);
+    const audit = await q(`select 1 from audit_log where action = 'pedido_cancelado' and entity_id = $1`, [
+      orderId,
+    ]);
     expect(audit.length).toBe(1);
   });
 
   it('não deixa reservar mais do que o disponível', async () => {
     const seller = ids.sellers[2]!;
-    const customer = await one<{ id: string }>(`select id from customers where seller_id = $1 limit 1`, [seller]);
+    const customer = await one<{ id: string }>(`select id from customers where seller_id = $1 limit 1`, [
+      seller,
+    ]);
     const v = await one<{ id: string; available: number }>(
       `select v.id, b.available from product_variants v join stock_balances b on b.variant_id = v.id order by b.available desc limit 1`,
     );
     await expect(
       asUser(db, seller, () =>
         db.query(`select public.save_order($1::jsonb)`, [
-          { channel: 'whatsapp', customer_id: customer.id, items: [{ variant_id: v.id, qty: v.available + 1 }] },
+          {
+            channel: 'whatsapp',
+            customer_id: customer.id,
+            items: [{ variant_id: v.id, qty: v.available + 1 }],
+          },
         ]),
       ),
     ).rejects.toThrow(/Estoque insuficiente/);
@@ -329,14 +371,21 @@ describe('fluxo do pedido do WhatsApp', () => {
 
   it('desconto acima do limite exige gerente', async () => {
     const seller = ids.sellers[2]!;
-    const customer = await one<{ id: string }>(`select id from customers where seller_id = $1 limit 1`, [seller]);
+    const customer = await one<{ id: string }>(`select id from customers where seller_id = $1 limit 1`, [
+      seller,
+    ]);
     const v = await one<{ id: string }>(
       `select v.id from product_variants v join stock_balances b on b.variant_id = v.id where b.available >= 12 limit 1`,
     );
     await expect(
       asUser(db, seller, () =>
         db.query(`select public.save_order($1::jsonb)`, [
-          { channel: 'whatsapp', customer_id: customer.id, discount_cents: 500000, items: [{ variant_id: v.id, qty: 10 }] },
+          {
+            channel: 'whatsapp',
+            customer_id: customer.id,
+            discount_cents: 500000,
+            items: [{ variant_id: v.id, qty: 10 }],
+          },
         ]),
       ),
     ).rejects.toThrow(/limite/);
@@ -373,18 +422,28 @@ describe('PDV', () => {
     );
     const rep = await asUser(db, ids.cashier, async () => {
       // fecha o caixa demo aberto de hoje, se houver
-      await db.query(`update cash_sessions set status = 'fechado' where opened_by = $1 and status = 'aberto'`, [ids.cashier]).catch(() => {});
+      await db
+        .query(`update cash_sessions set status = 'fechado' where opened_by = $1 and status = 'aberto'`, [
+          ids.cashier,
+        ])
+        .catch(() => {});
       return null;
     });
     expect(rep).toBeNull();
-    await db.query(`update cash_sessions set status = 'fechado' where opened_by = $1 and status = 'aberto'`, [ids.cashier]);
+    await db.query(`update cash_sessions set status = 'fechado' where opened_by = $1 and status = 'aberto'`, [
+      ids.cashier,
+    ]);
 
     const orderId = await asUser(db, ids.cashier, async () => {
       await db.query(`select public.open_cash_session(10000)`);
       const items = v.map((x) => ({ variant_id: x.id, qty: 1 }));
       // calcula o total esperado
-      const draft = await one<{ id: string }>(`select public.save_order($1::jsonb) id`, [{ channel: 'pdv', items }]);
-      const t = await one<{ total_cents: number }>(`select total_cents from orders where id = $1`, [draft.id]);
+      const draft = await one<{ id: string }>(`select public.save_order($1::jsonb) id`, [
+        { channel: 'pdv', items },
+      ]);
+      const t = await one<{ total_cents: number }>(`select total_cents from orders where id = $1`, [
+        draft.id,
+      ]);
       await db.query(`select public.change_order_status($1, 'cancelado', 'rascunho de teste')`, [draft.id]);
       const total = Number(t.total_cents);
       const pix = Math.floor(total / 2);
@@ -413,10 +472,9 @@ describe('PDV', () => {
         `select public.cash_session_report((select id from cash_sessions where opened_by = $1 and status = 'aberto')) r`,
         [ids.cashier],
       );
-      return one<{ r: { expected_cash_cents: number; difference_cents: number; by_method: Record<string, number> } }>(
-        `select public.close_cash_session($1) r`,
-        [preview.r.expected_cash_cents],
-      );
+      return one<{
+        r: { expected_cash_cents: number; difference_cents: number; by_method: Record<string, number> };
+      }>(`select public.close_cash_session($1) r`, [preview.r.expected_cash_cents]);
     });
     expect(closed.r.difference_cents).toBe(0);
     expect(Object.keys(closed.r.by_method).sort()).toEqual(['dinheiro', 'pix']);
@@ -427,7 +485,10 @@ describe('PDV', () => {
       `select o.id, oi.variant_id from orders o join order_items oi on oi.order_id = o.id
         where o.channel = 'pdv' and o.status = 'entregue' and oi.returned_qty = 0 limit 1`,
     );
-    const before = await one<{ on_hand: number }>(`select on_hand from stock_balances where variant_id = $1`, [o.variant_id]);
+    const before = await one<{ on_hand: number }>(
+      `select on_hand from stock_balances where variant_id = $1`,
+      [o.variant_id],
+    );
     const credit = await asUser(db, ids.gerente, () =>
       one<{ v: string }>(`select public.register_return($1, $2::jsonb, 'troca') v`, [
         o.id,
@@ -435,7 +496,9 @@ describe('PDV', () => {
       ]),
     );
     expect(Number(credit.v)).toBeGreaterThan(0);
-    const after = await one<{ on_hand: number }>(`select on_hand from stock_balances where variant_id = $1`, [o.variant_id]);
+    const after = await one<{ on_hand: number }>(`select on_hand from stock_balances where variant_id = $1`, [
+      o.variant_id,
+    ]);
     expect(after.on_hand).toBe(before.on_hand + 1);
   });
 });
@@ -450,26 +513,42 @@ describe('estoque e inventário', () => {
         JSON.stringify([{ variant_id: v.id, qty: 5 }]),
       ]),
     );
-    const a = await one<{ on_hand: number }>(`select on_hand from stock_balances where variant_id = $1`, [v.id]);
+    const a = await one<{ on_hand: number }>(`select on_hand from stock_balances where variant_id = $1`, [
+      v.id,
+    ]);
     expect(a.on_hand).toBe(v.on_hand + 5);
 
     // estoquista não faz ajuste manual
     await expect(
       asUser(db, ids.stock, () =>
-        db.query(`select public.register_stock_movements('saida_ajuste', $1::jsonb)`, [JSON.stringify([{ variant_id: v.id, qty: 1 }])]),
+        db.query(`select public.register_stock_movements('saida_ajuste', $1::jsonb)`, [
+          JSON.stringify([{ variant_id: v.id, qty: 1 }]),
+        ]),
       ),
     ).rejects.toThrow(/gerente/);
 
     const inv = await asUser(db, ids.stock, () =>
-      one<{ id: string }>(`select public.open_inventory('Contagem teste', array[(select product_id from product_variants where id = $1)]) id`, [v.id]),
+      one<{ id: string }>(
+        `select public.open_inventory('Contagem teste', array[(select product_id from product_variants where id = $1)]) id`,
+        [v.id],
+      ),
     );
     await asUser(db, ids.stock, () =>
-      db.query(`update inventory_count_items set counted = expected - 2 where inventory_id = $1 and variant_id = $2`, [inv.id, v.id]),
+      db.query(
+        `update inventory_count_items set counted = expected - 2 where inventory_id = $1 and variant_id = $2`,
+        [inv.id, v.id],
+      ),
     );
-    await expect(asUser(db, ids.stock, () => db.query(`select public.approve_inventory($1)`, [inv.id]))).rejects.toThrow(/negado/i);
-    const n = await asUser(db, ids.gerente, () => one<{ n: number }>(`select public.approve_inventory($1) n`, [inv.id]));
+    await expect(
+      asUser(db, ids.stock, () => db.query(`select public.approve_inventory($1)`, [inv.id])),
+    ).rejects.toThrow(/negado/i);
+    const n = await asUser(db, ids.gerente, () =>
+      one<{ n: number }>(`select public.approve_inventory($1) n`, [inv.id]),
+    );
     expect(n.n).toBe(1);
-    const b = await one<{ on_hand: number }>(`select on_hand from stock_balances where variant_id = $1`, [v.id]);
+    const b = await one<{ on_hand: number }>(`select on_hand from stock_balances where variant_id = $1`, [
+      v.id,
+    ]);
     expect(b.on_hand).toBe(a.on_hand - 2);
   });
 

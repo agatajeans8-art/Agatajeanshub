@@ -44,7 +44,10 @@ export const SEGMENT_ORDER: RfmSegment[] = [
   'perdidos',
 ];
 
-export const SEGMENT_TONE: Record<RfmSegment, 'success' | 'info' | 'warning' | 'danger' | 'neutral' | 'brand'> = {
+export const SEGMENT_TONE: Record<
+  RfmSegment,
+  'success' | 'info' | 'warning' | 'danger' | 'neutral' | 'brand'
+> = {
   campeoes: 'success',
   leais: 'success',
   potenciais_leais: 'brand',
