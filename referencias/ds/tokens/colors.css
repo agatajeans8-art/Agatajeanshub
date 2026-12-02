@@ -1,0 +1,65 @@
+/* ALLE ADM — color tokens. Preto, branco e cinza; verde só para significado positivo. */
+:root{
+/* Green — SOMENTE semântico (sucesso, positivo, entradas, meta batida) */
+--green-50:#F3FBEE;--green-100:#E5F8D8;--green-200:#CDF1B4;--green-300:#B4EC90;--green-400:#9FE870;--green-500:#83D452;--green-600:#62B233;--green-700:#3F8A1C;--green-800:#2C6514;--green-900:#1C420D;
+/* Neutral — a marca: branco → cinza → preto */
+--neutral-0:#FFFFFF;--neutral-25:#FBFBFB;--neutral-50:#F6F6F6;--neutral-100:#F0F0F0;--neutral-150:#E9E9E9;--neutral-200:#E0E0E0;--neutral-300:#CCCCCC;--neutral-400:#A6A6A6;--neutral-500:#787878;--neutral-600:#5C5C5C;--neutral-700:#424242;--neutral-800:#2A2A2A;--neutral-900:#141414;--neutral-950:#0A0A0A;--black:#000000;--white:#FFFFFF;
+/* Semantic base */
+--red-50:#FDEEEE;--red-100:#FADADB;--red-500:#E5484D;--red-600:#CC3439;--red-700:#A8262B;
+--amber-50:#FEF6E7;--amber-100:#FDEBC6;--amber-500:#F2A516;--amber-600:#D98C06;--amber-700:#9A6200;
+--sky-50:#EDF5FE;--sky-100:#D6E8FD;--sky-500:#3B8BEB;--sky-600:#2470CF;--sky-700:#1A549E;
+
+/* ——— Semantic aliases ——— */
+--brand-primary:var(--neutral-950);--brand-primary-hover:var(--neutral-800);--brand-primary-press:var(--black);
+--brand-green:var(--green-400);
+--brand-logo-bg:var(--black);
+
+--surface-page:var(--neutral-150);
+--surface-app:var(--neutral-50);
+--surface-card:var(--neutral-0);
+--surface-sunken:var(--neutral-100);
+--surface-hover:var(--neutral-100);
+--surface-inverse:var(--neutral-950);
+--surface-overlay:rgba(10,10,10,.32);
+
+--text-primary:var(--neutral-950);
+--text-secondary:var(--neutral-500);
+--text-tertiary:var(--neutral-400);
+--text-disabled:var(--neutral-300);
+--text-inverse:var(--neutral-0);
+--text-inverse-secondary:var(--neutral-400);
+--text-link:var(--neutral-950);
+--text-positive:var(--green-700);
+--text-negative:var(--red-500);
+
+--border-subtle:var(--neutral-100);
+--border-default:var(--neutral-150);
+--border-strong:var(--neutral-200);
+--border-focus:var(--neutral-950);
+--border-positive:var(--green-300);
+
+--status-success-fg:var(--green-700);--status-success-bg:var(--green-100);
+--status-warning-fg:var(--amber-700);--status-warning-bg:var(--amber-50);
+--status-danger-fg:var(--red-500);--status-danger-bg:var(--red-50);
+--status-info-fg:var(--sky-600);--status-info-bg:var(--sky-50);
+--status-neutral-fg:var(--neutral-600);--status-neutral-bg:var(--neutral-100);
+
+/* Data viz — preto e cinzas; verde só para série positiva */
+--chart-1:var(--neutral-950);--chart-2:var(--neutral-400);--chart-3:var(--neutral-300);--chart-4:var(--neutral-200);--chart-5:var(--neutral-150);--chart-positive:var(--green-400);--chart-negative:var(--neutral-950);--chart-grid:var(--neutral-100);--chart-axis:var(--neutral-400);
+
+/* Liquid glass */
+--glass-bg:linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.46) 100%);/* @kind color */
+--glass-bg-hover:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.6) 100%);/* @kind color */
+--glass-border:rgba(255,255,255,.9);
+--glass-panel:rgba(248,248,248,.7);
+--glass-dark-bg:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.08) 100%);/* @kind color */
+--glass-dark-bg-hover:linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.14) 100%);/* @kind color */
+--glass-dark-border:rgba(255,255,255,.26);
+
+/* Gradientes de vitrine */
+--gradient-frost:linear-gradient(180deg,#F7F7F7 0%,#E4E4E4 100%);/* @kind color */
+--gradient-mono:linear-gradient(90deg,#0A0A0A 0%,#787878 60%,#E9E9E9 100%);/* @kind color */
+--gradient-sheen-dark:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 55%),radial-gradient(80% 80% at 0% 100%,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 60%);/* @kind color */
+--gradient-area-ink:linear-gradient(180deg,rgba(10,10,10,.16) 0%,rgba(10,10,10,0) 100%);/* @kind color */
+--gradient-area-green:linear-gradient(180deg,rgba(159,232,112,.4) 0%,rgba(159,232,112,0) 100%);/* @kind color */
+}

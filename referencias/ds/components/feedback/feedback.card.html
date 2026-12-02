@@ -1,0 +1,16 @@
+<!-- @dsCard group="Components" viewport="700x380" name="Feedback" subtitle="Dialog, Toast, Tooltip" -->
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{margin:0;padding:20px;background:#fff}.lbl{font:500 11px/1 var(--font-mono);color:var(--text-tertiary);margin-bottom:8px}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS = window.ALLEFitnessDesignSystem_e66b24;
+const { Dialog, Toast, Tooltip, IconButton, Button, Input } = NS;
+function Demo(){return <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+<div style={{position:'relative',height:340,borderRadius:16,overflow:'hidden',background:'var(--surface-app)'}}><Dialog open contained width={300} icon="package" title="Ajustar estoque" description="Legging Compressão · ALF-LEG-0231" onClose={()=>{}} footer={<><Button variant="secondary" size="sm">Cancelar</Button><Button size="sm">Salvar</Button></>}><Input label="Quantidade" suffix="un" defaultValue="24" /></Dialog></div>
+<div style={{display:'flex',flexDirection:'column',gap:10}}><Toast title="Venda registrada" message="Pedido #PED-48213 · R$ 389,70" actionLabel="Ver pedido" onClose={()=>{}} style={{width:'100%'}} /><Toast tone="warning" title="Estoque baixo" message="4 produtos abaixo do mínimo." style={{width:'100%'}} /><Toast dark title="Relatório exportado" message="vendas-setembro.xlsx" style={{width:'100%'}} /><div style={{display:'flex',gap:10,paddingTop:36,paddingLeft:20}}><Tooltip label="Exportar CSV" open><IconButton icon="download" label="Exportar" /></Tooltip></div></div>
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script></body></html>

@@ -1,0 +1,12 @@
+/* ALLE ADM — minimal element defaults */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:var(--type-body);color:var(--text-primary);background:var(--surface-app);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"tnum" 0}
+h1,h2,h3,h4,h5,h6{margin:0;font-family:var(--font-display);color:var(--text-primary)}
+p{margin:0}
+a{color:var(--text-link);text-decoration:none;text-underline-offset:3px}
+a:hover{color:var(--neutral-700);text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+::selection{background:var(--neutral-950);color:var(--neutral-0)}
+.tnum{font-variant-numeric:tabular-nums}

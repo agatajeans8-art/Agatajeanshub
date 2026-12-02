@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "import", "nextjs"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-key": "error",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@/components/ui/*/*"],
+            "message": "Importe componentes do design system por '@/components/ui', não pelos arquivos internos."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Cor hex solta — use um token do design system (var(--...) ou classe Tailwind mapeada)."
+      },
+      {
+        "selector": "Literal[value=/(?<![\\w-])\\d+px\\b/]",
+        "message": "Valor em px solto — use um token de espaçamento/tamanho do design system."
+      },
+      {
+        "selector": "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Urbanist|Plus Jakarta Sans|Space Grotesk|var\\())/i]",
+        "message": "Fonte fora do design system. Disponíveis: Urbanist, Plus Jakarta Sans, Space Grotesk."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Badge'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:success|warning|danger|info|neutral|brand)$/]",
+        "message": "<Badge> tone deve ser success | warning | danger | info | neutral | brand."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/app/design/**", "tests/**", "e2e/**", "src/lib/pdf/**", "src/app/**/opengraph-image.tsx", "src/app/manifest.ts"],
+      "rules": { "no-restricted-syntax": "off" }
+    }
+  ],
+  "ignorePatterns": ["src/types/database.ts"]
+}

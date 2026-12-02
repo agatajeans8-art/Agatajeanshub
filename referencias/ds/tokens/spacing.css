@@ -1,0 +1,28 @@
+/* ALLE ADM — spacing, radius, elevation, layout, motion */
+:root{
+--space-0:0;--space-0-5:2px;--space-1:4px;--space-1-5:6px;--space-2:8px;--space-2-5:10px;--space-3:12px;--space-3-5:14px;--space-4:16px;--space-5:20px;--space-6:24px;--space-7:28px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;
+
+--radius-xs:6px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-2xl:28px;--radius-3xl:36px;--radius-pill:999px;
+--radius-card:var(--radius-lg);--radius-control:var(--radius-md);--radius-showcase:var(--radius-2xl);
+
+--shadow-none:none;
+--shadow-xs:0 1px 2px rgba(10,10,10,.05);
+--shadow-sm:0 1px 3px rgba(10,10,10,.06),0 1px 2px rgba(10,10,10,.04);
+--shadow-md:0 6px 16px -4px rgba(10,10,10,.10),0 2px 4px rgba(10,10,10,.04);
+--shadow-lg:0 18px 40px -12px rgba(10,10,10,.18),0 4px 10px rgba(10,10,10,.05);
+--shadow-inset-frost:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.04);
+--shadow-focus:0 0 0 3px rgba(10,10,10,.14);
+--shadow-glass:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.05),0 6px 18px -6px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.05);
+--shadow-glass-dark:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.25),0 6px 18px -6px rgba(0,0,0,.45);
+--shadow-glass-panel:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -12px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.06);
+--glass-blur:blur(18px) saturate(180%);/* @kind other */
+--shadow-card:var(--shadow-xs);
+--shadow-popover:var(--shadow-lg);
+
+--layout-sidebar:248px;--layout-sidebar-collapsed:72px;--layout-topbar:64px;--layout-gap:16px;--layout-page-pad:20px;--layout-tabbar-mobile:72px;--layout-max:1600px;
+--control-h-sm:32px;--control-h-md:40px;--control-h-lg:48px;
+
+--ease-out:cubic-bezier(.22,.61,.36,1);/* @kind other */--ease-in-out:cubic-bezier(.65,0,.35,1);/* @kind other */--ease-spring:cubic-bezier(.34,1.4,.64,1);/* @kind other */
+--dur-fast:120ms;/* @kind other */--dur-base:180ms;/* @kind other */--dur-slow:280ms;/* @kind other */
+--z-sticky:10;/* @kind other */--z-dropdown:50;/* @kind other */--z-overlay:80;/* @kind other */--z-modal:90;/* @kind other */--z-toast:100;/* @kind other */
+}

@@ -1,0 +1,244 @@
+/* AgataHub Jeans — tokens do design system (base ALLE ADM, rebrand Agata Jeans Wear).
+   Marca: azul-marinho #1F2442 + cinza #9D9D9C sobre branco e cinzas neutros.
+   Verde #9FE870 continua SÓ semântico (positivo, meta batida, entradas). */
+:root {
+  /* Navy — a marca Agata */
+  --navy-50: #f1f2f7;
+  --navy-100: #e3e5ef;
+  --navy-200: #c7cbdd;
+  --navy-300: #9ba1c2;
+  --navy-400: #6b729b;
+  --navy-500: #4a5180;
+  --navy-600: #363d69;
+  --navy-700: #2b3157;
+  --navy-800: #1f2442;
+  --navy-900: #161a33;
+  --navy-950: #0e1122;
+
+  /* Cinza da marca ("Jeans Wear") */
+  --brand-gray: #9d9d9c;
+
+  /* Green — SOMENTE semântico */
+  --green-50: #f3fbee;
+  --green-100: #e5f8d8;
+  --green-200: #cdf1b4;
+  --green-300: #b4ec90;
+  --green-400: #9fe870;
+  --green-500: #83d452;
+  --green-600: #62b233;
+  --green-700: #3f8a1c;
+  --green-800: #2c6514;
+  --green-900: #1c420d;
+
+  /* Neutral */
+  --neutral-0: #ffffff;
+  --neutral-25: #fbfbfb;
+  --neutral-50: #f6f6f6;
+  --neutral-100: #f0f0f0;
+  --neutral-150: #e9e9e9;
+  --neutral-200: #e0e0e0;
+  --neutral-300: #cccccc;
+  --neutral-400: #a6a6a6;
+  --neutral-500: #787878;
+  --neutral-600: #5c5c5c;
+  --neutral-700: #424242;
+  --neutral-800: #2a2a2a;
+  --neutral-900: #141414;
+  --neutral-950: #0a0a0a;
+  --black: #000000;
+  --white: #ffffff;
+
+  --red-50: #fdeeee;
+  --red-100: #fadadb;
+  --red-500: #e5484d;
+  --red-600: #cc3439;
+  --red-700: #a8262b;
+  --amber-50: #fef6e7;
+  --amber-100: #fdebc6;
+  --amber-500: #f2a516;
+  --amber-600: #d98c06;
+  --amber-700: #9a6200;
+  --sky-50: #edf5fe;
+  --sky-100: #d6e8fd;
+  --sky-500: #3b8beb;
+  --sky-600: #2470cf;
+  --sky-700: #1a549e;
+
+  /* ——— Aliases semânticos ——— */
+  --brand-primary: var(--navy-800);
+  --brand-primary-hover: var(--navy-700);
+  --brand-primary-press: var(--navy-900);
+  --brand-secondary: var(--brand-gray);
+  --brand-green: var(--green-400);
+  --brand-logo-bg: var(--navy-800);
+
+  --surface-page: var(--neutral-150);
+  --surface-app: var(--neutral-50);
+  --surface-card: var(--neutral-0);
+  --surface-sunken: var(--neutral-100);
+  --surface-hover: var(--neutral-100);
+  --surface-inverse: var(--navy-800);
+  --surface-overlay: rgba(14, 17, 34, 0.32);
+  --surface-topbar: rgba(246, 246, 246, 0.88);
+
+  --text-primary: var(--navy-950);
+  --text-secondary: var(--neutral-500);
+  --text-tertiary: var(--neutral-400);
+  --text-disabled: var(--neutral-300);
+  --text-inverse: var(--neutral-0);
+  --text-inverse-secondary: var(--navy-300);
+  --text-link: var(--navy-800);
+  --text-brand: var(--navy-800);
+  --text-positive: var(--green-700);
+  --text-negative: var(--red-500);
+
+  --border-subtle: var(--neutral-100);
+  --border-default: var(--neutral-150);
+  --border-strong: var(--neutral-200);
+  --border-focus: var(--navy-800);
+  --border-positive: var(--green-300);
+  --border-inverse: var(--navy-900);
+
+  --status-success-fg: var(--green-700);
+  --status-success-bg: var(--green-100);
+  --status-warning-fg: var(--amber-700);
+  --status-warning-bg: var(--amber-50);
+  --status-danger-fg: var(--red-500);
+  --status-danger-bg: var(--red-50);
+  --status-info-fg: var(--sky-600);
+  --status-info-bg: var(--sky-50);
+  --status-neutral-fg: var(--neutral-600);
+  --status-neutral-bg: var(--neutral-100);
+  --status-brand-fg: var(--navy-800);
+  --status-brand-bg: var(--navy-50);
+
+  /* Data viz — marinho e cinzas; verde só para série positiva */
+  --chart-1: var(--navy-800);
+  --chart-2: var(--neutral-400);
+  --chart-3: var(--navy-300);
+  --chart-4: var(--neutral-200);
+  --chart-5: var(--navy-100);
+  --chart-positive: var(--green-400);
+  --chart-negative: var(--red-500);
+  --chart-grid: var(--neutral-100);
+  --chart-axis: var(--neutral-400);
+
+  /* Liquid glass */
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.46) 100%);
+  --glass-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.6) 100%);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-panel: rgba(248, 248, 248, 0.78);
+  --glass-dark-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+  --glass-dark-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 100%);
+  --glass-dark-border: rgba(255, 255, 255, 0.26);
+  --glass-divider: rgba(14, 17, 34, 0.08);
+  --glass-item-hover: rgba(14, 17, 34, 0.06);
+  --inverse-track: rgba(255, 255, 255, 0.16);
+
+  --gradient-frost: linear-gradient(180deg, #f7f7f7 0%, #e4e4e4 100%);
+  --gradient-sheen-dark:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(80% 80% at 0% 100%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 60%);
+
+  /* Spacing */
+  --space-0: 0;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-3xl: 36px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(14, 17, 34, 0.05);
+  --shadow-sm: 0 1px 3px rgba(14, 17, 34, 0.06), 0 1px 2px rgba(14, 17, 34, 0.04);
+  --shadow-md: 0 6px 16px -4px rgba(14, 17, 34, 0.1), 0 2px 4px rgba(14, 17, 34, 0.04);
+  --shadow-lg: 0 18px 40px -12px rgba(14, 17, 34, 0.18), 0 4px 10px rgba(14, 17, 34, 0.05);
+  --shadow-inset-frost: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+  --shadow-focus: 0 0 0 3px rgba(31, 36, 66, 0.18);
+  --shadow-focus-danger: 0 0 0 3px rgba(229, 72, 77, 0.18);
+  --shadow-glass:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.05), 0 6px 18px -6px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-glass-dark: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+  --shadow-glass-panel: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 48px -12px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-ring-card: 0 0 0 2px var(--neutral-0);
+  --glass-blur: blur(18px) saturate(180%);
+
+  /* Layout */
+  --layout-sidebar: 248px;
+  --layout-sidebar-collapsed: 72px;
+  --layout-topbar: 64px;
+  --layout-gap: 16px;
+  --layout-page-pad: 20px;
+  --layout-tabbar-mobile: 72px;
+  --layout-max: 1600px;
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+
+  /* Tipografia */
+  --font-display: 'Urbanist', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Urbanist', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Space Grotesk', ui-monospace, monospace;
+  --text-micro: 10px;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+  --text-4xl: 36px;
+  --text-5xl: 48px;
+  --leading-tight: 1.05;
+  --leading-snug: 1.2;
+  --leading-normal: 1.4;
+  --leading-relaxed: 1.55;
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.08em;
+  --type-h1: 600 var(--text-3xl) / var(--leading-snug) var(--font-display);
+  --type-h2: 600 var(--text-2xl) / var(--leading-snug) var(--font-display);
+  --type-h3: 600 var(--text-xl) / var(--leading-snug) var(--font-ui);
+  --type-card-title: 600 var(--text-lg) / var(--leading-snug) var(--font-ui);
+  --type-kpi: 500 var(--text-3xl) / 1 var(--font-display);
+  --type-kpi-hero: 500 var(--text-4xl) / 1 var(--font-display);
+  --type-body: 400 var(--text-md) / var(--leading-relaxed) var(--font-body);
+  --type-body-sm: 400 var(--text-sm) / var(--leading-normal) var(--font-body);
+  --type-label: 500 var(--text-sm) / var(--leading-normal) var(--font-ui);
+  --type-caption: 400 var(--text-xs) / var(--leading-normal) var(--font-ui);
+  --type-overline: 500 var(--text-2xs) / 1.2 var(--font-ui);
+  --type-data: 400 var(--text-sm) / var(--leading-normal) var(--font-mono);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 280ms;
+  --z-sticky: 10;
+  --z-dropdown: 50;
+  --z-overlay: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+}
