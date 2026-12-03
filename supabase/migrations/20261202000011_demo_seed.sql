@@ -526,3 +526,8 @@ revoke execute on function public.seed_demo_customers(uuid, uuid[], int, date) f
 revoke execute on function public.seed_demo_day(uuid, date, uuid[], uuid, uuid, date) from public, anon, authenticated;
 revoke execute on function public.seed_demo_finish(uuid, uuid[], date, date) from public, anon, authenticated;
 revoke execute on function public.clear_demo(uuid) from public, anon, authenticated;
+grant execute on function public.seed_demo_catalog(uuid, uuid, date) to service_role;
+grant execute on function public.seed_demo_customers(uuid, uuid[], int, date) to service_role;
+grant execute on function public.seed_demo_day(uuid, date, uuid[], uuid, uuid, date) to service_role;
+grant execute on function public.seed_demo_finish(uuid, uuid[], date, date) to service_role;
+grant execute on function public.clear_demo(uuid) to service_role;

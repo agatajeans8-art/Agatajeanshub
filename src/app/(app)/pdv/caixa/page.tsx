@@ -35,7 +35,10 @@ export default async function CashPage() {
   return (
     <div className="flex flex-col gap-4">
       {report ? (
-        <CashPanel report={report as unknown as Parameters<typeof CashPanel>[0]["report"]} movements={movs ?? []} />
+        <CashPanel
+          report={report as unknown as Parameters<typeof CashPanel>[0]['report']}
+          movements={movs ?? []}
+        />
       ) : (
         <Card title="Nenhum caixa aberto" subtitle="Abra o caixa na tela do PDV para começar a vender." />
       )}

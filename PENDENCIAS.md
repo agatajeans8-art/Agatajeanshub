@@ -18,7 +18,7 @@ Cole em `.env.local` (e na Vercel/Supabase secrets — o script faz isso):
 - Sem token, a Edge Function marca os eventos como `skipped` com o motivo “Meta não configurado”.
 
 ## Regras de negócio com valor padrão (confirme ou ajuste em Configurações)
-- [ ] Nomes reais das vendedoras (seed usa “Bianca Souza”, “Carla Mendes”, “Duda Lima”).
+- [ ] Nomes reais das vendedoras (o demo usa “Bianca Souza”, “Carla Mendes” e “Duda Lima”; cadastre as reais em Configurações → Usuários).
 - [ ] Meta do mês: usando **R$ 100.000** dividida igualmente.
 - [ ] Pedido mínimo: **10 peças** (modo “peças OU valor”; valor mínimo R$ 0 — se quiser “10 peças OU R$ 500”, ajuste em Configurações).
 - [ ] Grade padrão **36–46**; grade fechada com **5%** de desconto sobre o atacado, configurável por REF.
@@ -33,6 +33,12 @@ Cole em `.env.local` (e na Vercel/Supabase secrets — o script faz isso):
 - [ ] **Marketing API (investimento automático):** hoje o investimento por campanha é informado manualmente.
 - [ ] Gateway de pagamento (link/Pix automático): hoje o link/comprovante é anexado manualmente.
 
+## Meta — passos no painel do Meta
+- [ ] Webhook do WhatsApp: URL `https://<seu-domínio>/api/whatsapp/webhook`, token = `META_WEBHOOK_VERIFY_TOKEN` (já gerado no `.env.local`), campo `messages`; preencher `META_APP_SECRET` para validar a assinatura.
+- [ ] Permissões `whatsapp_business_management` e `whatsapp_business_manage_events` (acesso avançado) para enviar eventos do Click-to-WhatsApp ao dataset do WABA.
+- [ ] Graph API configurada em `META_GRAPH_API_VERSION=v27.0` (versão atual na documentação consultada em 02/12/2026).
+
 ## Técnicas
+- [ ] macOS 13 não roda o Chromium do Playwright: os E2E usam o Google Chrome instalado (`CHROME_PATH`).
 - [ ] Após o projeto Supabase existir: `npm run db:types` para trocar os tipos gerados via PGlite pelos oficiais.
 - [ ] Gerar senhas definitivas dos usuários de demonstração (o seed imprime as senhas temporárias).

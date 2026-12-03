@@ -103,7 +103,8 @@ export function ButtonLink({
   children: ReactNode;
   target?: string;
 }) {
-  const external = /^https?:/.test(href);
+  // rotas de API (downloads/PDF) e links externos usam <a>, não navegação do Next
+  const external = /^https?:/.test(href) || href.startsWith('/api/');
   const cls = cn(buttonClasses(variant, size, fullWidth), 'no-underline hover:no-underline', className);
   const inner = (
     <>
@@ -113,7 +114,12 @@ export function ButtonLink({
     </>
   );
   return external ? (
-    <a href={href} target={target ?? '_blank'} rel="noopener noreferrer" className={cls}>
+    <a
+      href={href}
+      target={target ?? (href.startsWith('/api/') ? '_self' : '_blank')}
+      rel="noopener noreferrer"
+      className={cls}
+    >
       {inner}
     </a>
   ) : (

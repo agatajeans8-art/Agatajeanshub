@@ -577,14 +577,22 @@ describe('estoque e inventário', () => {
 describe('atribuição Meta', () => {
   it('referral de Click-to-WhatsApp vincula a cliente nova e gera Lead', async () => {
     const phone = '+5562911112222';
-    await db.query(`insert into ctwa_referrals (store_id, phone_e164, ctwa_clid, source_id, headline) values ($1, $2, 'ARAtest123', '238400', 'Coleção nova')`, [ids.store, phone]);
+    await db.query(
+      `insert into ctwa_referrals (store_id, phone_e164, ctwa_clid, source_id, headline) values ($1, $2, 'ARAtest123', '238400', 'Coleção nova')`,
+      [ids.store, phone],
+    );
     const seller = ids.sellers[0]!;
     const c = await asUser(db, seller, () =>
-      one<{ id: string }>(`insert into customers (store_id, name, whatsapp, seller_id, marketing_consent) values ($1, 'Loja Teste CTWA', $2, $3, true) returning id`, [ids.store, phone, seller]),
+      one<{ id: string }>(
+        `insert into customers (store_id, name, whatsapp, seller_id, marketing_consent) values ($1, 'Loja Teste CTWA', $2, $3, true) returning id`,
+        [ids.store, phone, seller],
+      ),
     );
     const cust = await one<{ origin: string }>(`select origin from customers where id = $1`, [c.id]);
     expect(cust.origin).toBe('click_to_whatsapp');
-    const a = await one<{ ctwa_clid: string }>(`select ctwa_clid from attribution where customer_id = $1`, [c.id]);
+    const a = await one<{ ctwa_clid: string }>(`select ctwa_clid from attribution where customer_id = $1`, [
+      c.id,
+    ]);
     expect(a.ctwa_clid).toBe('ARAtest123');
     const lead = await q(`select 1 from meta_events_queue where event_id = $1`, ['lead_' + c.id]);
     expect(lead.length).toBe(1);

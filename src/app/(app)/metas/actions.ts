@@ -53,18 +53,16 @@ export async function setCommissionRule(
 ): Promise<ActionResult> {
   const profile = await requireProfile('goals.edit');
   const supabase = await createClient();
-  const { error } = await supabase
-    .from('commission_rules')
-    .upsert(
-      {
-        store_id: profile.store_id,
-        seller_id: sellerId,
-        rate_bps: rateBps,
-        goal_bonus_bps: bonusBps,
-        goal_bonus_fixed_cents: bonusFixedCents,
-      },
-      { onConflict: 'store_id,seller_id' },
-    );
+  const { error } = await supabase.from('commission_rules').upsert(
+    {
+      store_id: profile.store_id,
+      seller_id: sellerId,
+      rate_bps: rateBps,
+      goal_bonus_bps: bonusBps,
+      goal_bonus_fixed_cents: bonusFixedCents,
+    },
+    { onConflict: 'store_id,seller_id' },
+  );
   if (error) return fail(error);
   revalidatePath('/metas');
   return ok();

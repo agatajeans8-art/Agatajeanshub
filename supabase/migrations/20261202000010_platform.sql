@@ -32,6 +32,7 @@ begin
 end;
 $$;
 revoke execute on function public.bootstrap_store(uuid, text) from public, anon, authenticated;
+grant execute on function public.bootstrap_store(uuid, text) to service_role;
 
 -- ---------- perfil automático para usuários criados com metadados ----------
 create or replace function public.handle_new_user()

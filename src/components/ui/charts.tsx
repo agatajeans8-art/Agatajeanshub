@@ -3,7 +3,6 @@
 import { useId, useState } from 'react';
 import { cn } from '@/lib/cn';
 
-
 /** Formatos serializáveis (usáveis a partir de Server Components). */
 export type ValueFormat = 'brl' | 'cents' | 'brl_compact' | 'int' | 'pcs';
 const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -14,7 +13,9 @@ export function formatChartValue(v: number, f: ValueFormat): string {
     case 'cents':
       return brlFmt.format(v / 100).replace(/\u00a0/g, ' ');
     case 'brl_compact':
-      return v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : String(Math.round(v));
+      return v >= 1000
+        ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k`
+        : String(Math.round(v));
     case 'pcs':
       return `${Math.round(v).toLocaleString('pt-BR')} pç`;
     default:
@@ -89,7 +90,8 @@ export function BarChart({
 }) {
   const [hov, setHov] = useState<number | null>(null);
   const formatY = formatYFn ?? ((v: number) => formatChartValue(v, yFormat));
-  const formatValue = formatValueFn ?? (valueFormat ? (v: number) => formatChartValue(v, valueFormat) : undefined);
+  const formatValue =
+    formatValueFn ?? (valueFormat ? (v: number) => formatChartValue(v, valueFormat) : undefined);
   const totals = data.map((d) =>
     mode === 'stacked'
       ? series.reduce((s, se) => s + (Number(d[se.key]) || 0), 0)
@@ -280,7 +282,8 @@ export function AreaChart({
 }) {
   const [hov, setHov] = useState<number | null>(null);
   const formatY = formatYFn ?? ((v: number) => formatChartValue(v, yFormat));
-  const formatValue = formatValueFn ?? (valueFormat ? (v: number) => formatChartValue(v, valueFormat) : undefined);
+  const formatValue =
+    formatValueFn ?? (valueFormat ? (v: number) => formatChartValue(v, valueFormat) : undefined);
   const gid = 'ag' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const W = 1000;
   const H = 300;
