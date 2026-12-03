@@ -234,7 +234,7 @@ export async function searchProducts(term: string, limit = 12) {
   let q = supabase
     .from('products')
     .select(
-      'id, ref, name, wholesale_price_cents, closed_grid_discount_bps, cover_image_url, grid_id, product_variants(id, sku, ean, color, size, active, price_cents, stock_balances(available, on_hand))',
+      'id, ref, name, wholesale_price_cents, closed_grid_discount_bps, cover_image_url, grid_id, product_price_tiers(min_qty, price_cents), product_variants(id, sku, ean, color, size, active, price_cents, stock_balances(available, on_hand))',
     )
     .eq('active', true)
     .order('ref')
