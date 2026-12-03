@@ -9,15 +9,16 @@ set -a; source .env.local; set +a
 : "${PROJECT_REF:?Informe PROJECT_REF}"
 
 echo "→ Linkando Supabase ($PROJECT_REF)"
-supabase link --project-ref "$PROJECT_REF" -p "$SUPABASE_DB_PASSWORD"
+export SUPABASE_DB_PASSWORD
+supabase link --project-ref "$PROJECT_REF" --yes
 
 echo "→ Aplicando migrations"
-supabase db push -p "$SUPABASE_DB_PASSWORD" --include-all
+supabase db push --remote --include-all --yes
 
 echo "→ Chaves da API"
-KEYS_JSON=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json)
-ANON=$(echo "$KEYS_JSON" | node -e 'const k=JSON.parse(require("fs").readFileSync(0));console.log((k.find(x=>x.name==="anon")||{}).api_key||"")')
-SERVICE=$(echo "$KEYS_JSON" | node -e 'const k=JSON.parse(require("fs").readFileSync(0));console.log((k.find(x=>x.name==="service_role")||{}).api_key||"")')
+KEYS_JSON=$(supabase projects api-keys --remote="$PROJECT_REF" -o json 2>/dev/null | sed -n '/^\[/,$p')
+ANON=$(echo "$KEYS_JSON" | node -e 'const k=JSON.parse(require("fs").readFileSync(0));console.log((k.find(x=>x.name==="anon"&&x.type==="legacy")||{}).api_key||"")')
+SERVICE=$(echo "$KEYS_JSON" | node -e 'const k=JSON.parse(require("fs").readFileSync(0));console.log((k.find(x=>x.name==="service_role"&&x.type==="legacy")||{}).api_key||"")')
 URL="https://$PROJECT_REF.supabase.co"
 node -e '
 const fs=require("fs");let s=fs.readFileSync(".env.local","utf8");
@@ -26,16 +27,16 @@ set("NEXT_PUBLIC_SUPABASE_URL",process.argv[1]);set("NEXT_PUBLIC_SUPABASE_ANON_K
 fs.writeFileSync(".env.local",s);' "$URL" "$ANON" "$SERVICE"
 
 echo "→ Tipos oficiais"
-supabase gen types typescript --linked --schema public > src/types/database.ts
+supabase gen types --lang=typescript --remote --schema public 2>/dev/null > src/types/database.ts
 
 echo "→ Secrets da Edge Function"
-supabase secrets set --project-ref "$PROJECT_REF" \
+supabase secrets set --remote="$PROJECT_REF" --yes \
   CRON_SECRET="$CRON_SECRET" META_GRAPH_API_VERSION="${META_GRAPH_API_VERSION:-v27.0}" \
   META_PIXEL_ID="${META_PIXEL_ID:-}" META_CAPI_ACCESS_TOKEN="${META_CAPI_ACCESS_TOKEN:-}" \
   META_WABA_ID="${META_WABA_ID:-}" META_TEST_EVENT_CODE="${META_TEST_EVENT_CODE:-}" >/dev/null
 
 echo "→ Deploy da Edge Function meta-capi"
-supabase functions deploy meta-capi --project-ref "$PROJECT_REF" --no-verify-jwt
+supabase functions deploy meta-capi --remote="$PROJECT_REF" --no-verify-jwt --yes
 
 echo "→ Vault (URL do projeto e CRON_SECRET para o pg_cron)"
 cat > /tmp/agatahub_vault.sql <<SQL
@@ -43,7 +44,7 @@ select vault.create_secret('$URL', 'agatahub_project_url') where not exists (sel
 select vault.create_secret('$CRON_SECRET', 'agatahub_cron_secret') where not exists (select 1 from vault.secrets where name = 'agatahub_cron_secret');
 select public.bootstrap_store('$NEXT_PUBLIC_STORE_ID'::uuid, 'Agata Jeans Wear');
 SQL
-supabase db query --remote -f /tmp/agatahub_vault.sql >/dev/null
+supabase db query --remote --yes -f /tmp/agatahub_vault.sql >/dev/null
 rm -f /tmp/agatahub_vault.sql
 
 echo "→ Auth: URL do site"
