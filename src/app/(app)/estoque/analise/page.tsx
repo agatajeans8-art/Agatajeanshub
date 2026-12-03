@@ -1,7 +1,6 @@
 import { Badge, Card, DataTable, DonutChart, Money } from '@/components/ui';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import { formatBRL } from '@/lib/money';
 
 export const metadata = { title: 'Análise de estoque' };
 
@@ -38,7 +37,7 @@ export default async function StockAnalysis() {
       <Card title="Curva ABC (90 dias)" subtitle="A = 80% do faturamento">
         <DonutChart
           segments={classes}
-          formatValue={(v) => formatBRL(v)}
+          valueFormat="cents"
           centerLabel="Produtos"
           centerValue={String(abc?.length ?? 0)}
         />

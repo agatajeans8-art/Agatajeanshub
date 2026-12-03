@@ -3,6 +3,25 @@
 import { useId, useState } from 'react';
 import { cn } from '@/lib/cn';
 
+
+/** Formatos serializáveis (usáveis a partir de Server Components). */
+export type ValueFormat = 'brl' | 'cents' | 'brl_compact' | 'int' | 'pcs';
+const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+export function formatChartValue(v: number, f: ValueFormat): string {
+  switch (f) {
+    case 'brl':
+      return brlFmt.format(v).replace(/\u00a0/g, ' ');
+    case 'cents':
+      return brlFmt.format(v / 100).replace(/\u00a0/g, ' ');
+    case 'brl_compact':
+      return v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : String(Math.round(v));
+    case 'pcs':
+      return `${Math.round(v).toLocaleString('pt-BR')} pç`;
+    default:
+      return Math.round(v).toLocaleString('pt-BR');
+  }
+}
+
 export const CHART_COLORS = [
   'var(--chart-1)',
   'var(--chart-2)',
@@ -46,8 +65,10 @@ export function BarChart({
   series,
   height = 200,
   mode = 'stacked',
-  formatY = (v: number) => String(v),
-  formatValue,
+  formatY: formatYFn,
+  formatValue: formatValueFn,
+  yFormat = 'int',
+  valueFormat,
   barWidth = 18,
   showLegend = true,
   className,
@@ -59,12 +80,16 @@ export function BarChart({
   mode?: 'stacked' | 'grouped';
   formatY?: (v: number) => string;
   formatValue?: (v: number) => string;
+  yFormat?: ValueFormat;
+  valueFormat?: ValueFormat;
   barWidth?: number;
   showLegend?: boolean;
   className?: string;
   emptyText?: string;
 }) {
   const [hov, setHov] = useState<number | null>(null);
+  const formatY = formatYFn ?? ((v: number) => formatChartValue(v, yFormat));
+  const formatValue = formatValueFn ?? (valueFormat ? (v: number) => formatChartValue(v, valueFormat) : undefined);
   const totals = data.map((d) =>
     mode === 'stacked'
       ? series.reduce((s, se) => s + (Number(d[se.key]) || 0), 0)
@@ -232,8 +257,10 @@ export function AreaChart({
   seriesLabel = 'Período atual',
   height = 180,
   color = 'var(--chart-1)',
-  formatY = (v: number) => String(v),
-  formatValue,
+  formatY: formatYFn,
+  formatValue: formatValueFn,
+  yFormat = 'int',
+  valueFormat,
   yTicks = 4,
   className,
 }: {
@@ -246,10 +273,14 @@ export function AreaChart({
   color?: string;
   formatY?: (v: number) => string;
   formatValue?: (v: number) => string;
+  yFormat?: ValueFormat;
+  valueFormat?: ValueFormat;
   yTicks?: number;
   className?: string;
 }) {
   const [hov, setHov] = useState<number | null>(null);
+  const formatY = formatYFn ?? ((v: number) => formatChartValue(v, yFormat));
+  const formatValue = formatValueFn ?? (valueFormat ? (v: number) => formatChartValue(v, valueFormat) : undefined);
   const gid = 'ag' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const W = 1000;
   const H = 300;
@@ -414,7 +445,8 @@ export function DonutChart({
   thickness = 18,
   centerLabel,
   centerValue,
-  formatValue = (v: number) => String(v),
+  formatValue: formatValueFn,
+  valueFormat = 'int',
   showLegend = true,
   maxSlices = 5,
   className,
@@ -425,11 +457,13 @@ export function DonutChart({
   centerLabel?: string;
   centerValue?: string;
   formatValue?: (v: number) => string;
+  valueFormat?: ValueFormat;
   showLegend?: boolean;
   maxSlices?: number;
   className?: string;
 }) {
   const [hov, setHov] = useState<number | null>(null);
+  const formatValue = formatValueFn ?? ((v: number) => formatChartValue(v, valueFormat));
   // dobra o excedente em "Outras" — nunca gera cor nova
   const sorted = [...segments].filter((s) => s.value > 0).sort((a, b) => b.value - a.value);
   const head = sorted.slice(0, maxSlices - (sorted.length > maxSlices ? 1 : 0));
@@ -530,13 +564,16 @@ export function DonutChart({
 // ---------------- Sparkline / barras horizontais simples ----------------
 export function HBarList({
   items,
-  formatValue = (v: number) => String(v),
+  formatValue: formatValueFn,
+  valueFormat = 'int',
   color = 'var(--chart-1)',
 }: {
   items: { label: string; value: number; sub?: string }[];
   formatValue?: (v: number) => string;
+  valueFormat?: ValueFormat;
   color?: string;
 }) {
+  const formatValue = formatValueFn ?? ((v: number) => formatChartValue(v, valueFormat));
   const max = Math.max(1, ...items.map((i) => i.value));
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0">

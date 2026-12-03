@@ -1,7 +1,5 @@
-'use client';
-
 import { ChevronsUpDown } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Checkbox } from './forms';
 
@@ -42,12 +40,9 @@ export function DataTable<T extends Record<string, unknown>>({
   className?: string;
   minWidth?: number;
 }) {
-  const [inner, setInner] = useState<string[]>([]);
-  const sel = selected ?? inner;
-  const setSel = (s: string[]) => {
-    if (!selected) setInner(s);
-    onSelectChange?.(s);
-  };
+  // seleção é controlada (selected + onSelectChange) — assim o componente roda também no servidor
+  const sel = selected ?? [];
+  const setSel = (s: string[]) => onSelectChange?.(s);
   const ids = rows.map((r, i) => String(r[rowKey] ?? i));
   const all = ids.length > 0 && ids.every((id) => sel.includes(id));
   const some = !all && ids.some((id) => sel.includes(id));

@@ -101,6 +101,7 @@ export function DesignShowcase() {
   const [radio, setRadio] = useState('pix');
   const [sw, setSw] = useState(true);
   const [open, setOpen] = useState(false);
+  const [selRows, setSelRows] = useState<string[]>(['1']);
   const toast = useToast();
   const rows = [
     { id: '1', code: '#1042', cliente: 'Boutique Bella', canal: 'WhatsApp', status: 'Pago', total: 248990 },
@@ -472,6 +473,8 @@ export function DesignShowcase() {
           <Card padded={false} className="p-4">
             <DataTable
               selectable
+              selected={selRows}
+              onSelectChange={setSelRows}
               columns={[
                 { key: 'code', label: 'Pedido', render: (r) => <span className="font-mono">{r.code}</span> },
                 { key: 'cliente', label: 'Cliente' },

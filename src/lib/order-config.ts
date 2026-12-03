@@ -39,7 +39,9 @@ export async function loadBuilderInitial(orderId: string): Promise<BuilderInitia
   const supabase = await createClient();
   const { data: o } = await supabase
     .from('orders')
-    .select('id, status, origin, discount_cents, shipping_cents, shipping_type, notes, customers(id, name, trade_name, whatsapp, city, state, document, seller_id, origin), order_items(variant_id, product_id, qty)')
+    .select(
+      'id, status, origin, discount_cents, shipping_cents, shipping_type, notes, customers(id, name, trade_name, whatsapp, city, state, document, seller_id, origin), order_items(variant_id, product_id, qty)',
+    )
     .eq('id', orderId)
     .maybeSingle();
   if (!o || !['rascunho', 'aguardando_pagamento'].includes(o.status)) return null;

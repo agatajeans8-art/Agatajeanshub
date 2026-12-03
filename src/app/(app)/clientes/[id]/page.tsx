@@ -149,7 +149,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             }
           />
           <Card title="Tamanhos mais comprados" className="col-span-2 lg:col-span-1">
-            <HBarList items={stats.sizes} formatValue={(v) => `${v} pç`} />
+            <HBarList items={stats.sizes} valueFormat="pcs" />
           </Card>
           <Card title="Peças favoritas" className="col-span-2">
             <ul className="flex flex-col gap-1.5 text-sm">
