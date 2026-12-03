@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = ['/login', '/auth', '/p/', '/design', '/api/attribution', '/manifest.webmanifest', '/offline'];
+const PUBLIC = ['/login', '/auth', '/p/', '/design', '/w', '/api/whatsapp', '/manifest.webmanifest', '/offline'];
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

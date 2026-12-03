@@ -115,6 +115,13 @@ export function CustomerQuickForm({
           'outro',
         ].map((o) => ({ value: o, label: ORIGIN_LABELS[o]! }))}
       />
+      <Input
+        label="Código do anúncio (opcional)"
+        value={f.attribution_code ?? ''}
+        onChange={(e) => set('attribution_code', e.target.value)}
+        placeholder="Ex.: AB12CD"
+        hint="Vem na mensagem de quem clicou no link rastreado"
+      />
       {sellers && sellers.length > 0 && (
         <NativeSelect
           label="Vendedora responsável"

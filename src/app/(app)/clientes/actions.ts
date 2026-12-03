@@ -48,6 +48,7 @@ const customerSchema = z.object({
   tags: z.array(z.string()).optional(),
   notes: z.string().optional().nullable(),
   marketing_consent: z.boolean().default(false),
+  attribution_code: z.string().trim().optional().nullable(),
   attribution: z
     .object({
       fbclid: z.string().optional(),
@@ -109,6 +110,9 @@ export async function saveCustomer(input: CustomerInput): Promise<ActionResult<{
         source: profile.role,
         recorded_by: profile.id,
       });
+      if (d.attribution_code) {
+        await supabase.rpc('claim_attribution_code', { p_customer: id, p_code: d.attribution_code });
+      }
       if (d.attribution && Object.values(d.attribution).some(Boolean)) {
         await supabase.from('attribution').insert({
           store_id: profile.store_id,

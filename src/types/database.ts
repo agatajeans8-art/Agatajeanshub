@@ -31,6 +31,7 @@ export type Database = {
           is_demo: boolean
           created_at: string
           updated_at: string
+          code: string | null
         }
         Insert: {
           id?: string
@@ -58,6 +59,7 @@ export type Database = {
           is_demo?: boolean
           created_at?: string
           updated_at?: string
+          code?: string | null
         }
         Update: {
           id?: string
@@ -85,6 +87,7 @@ export type Database = {
           is_demo?: boolean
           created_at?: string
           updated_at?: string
+          code?: string | null
         }
         Relationships: [
           {
@@ -478,6 +481,79 @@ export type Database = {
           },
           {
             foreignKeyName: "commission_rules_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ctwa_referrals: {
+        Row: {
+          id: string
+          store_id: string
+          phone_e164: string
+          ctwa_clid: string
+          source_id: string | null
+          source_type: string | null
+          source_url: string | null
+          headline: string | null
+          body: string | null
+          customer_id: string | null
+          attribution_id: string | null
+          raw: Json | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          store_id: string
+          phone_e164: string
+          ctwa_clid: string
+          source_id?: string | null
+          source_type?: string | null
+          source_url?: string | null
+          headline?: string | null
+          body?: string | null
+          customer_id?: string | null
+          attribution_id?: string | null
+          raw?: Json | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          store_id?: string
+          phone_e164?: string
+          ctwa_clid?: string
+          source_id?: string | null
+          source_type?: string | null
+          source_url?: string | null
+          headline?: string | null
+          body?: string | null
+          customer_id?: string | null
+          attribution_id?: string | null
+          raw?: Json | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ctwa_referrals_attribution_id_fkey"
+            columns: ["attribution_id"]
+            isOneToOne: false
+            referencedRelation: "attribution"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ctwa_referrals_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ctwa_referrals_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -1763,6 +1839,7 @@ export type Database = {
           meta_send_initiate_checkout: boolean
           created_at: string
           updated_at: string
+          meta_dataset_id: string | null
         }
         Insert: {
           id?: string
@@ -1786,6 +1863,7 @@ export type Database = {
           meta_send_initiate_checkout?: boolean
           created_at?: string
           updated_at?: string
+          meta_dataset_id?: string | null
         }
         Update: {
           id?: string
@@ -1809,6 +1887,7 @@ export type Database = {
           meta_send_initiate_checkout?: boolean
           created_at?: string
           updated_at?: string
+          meta_dataset_id?: string | null
         }
         Relationships: [
           {
@@ -2385,6 +2464,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      claim_attribution_code: {
+        Args: {
+          p_customer: string
+          p_code: string
+        }
+        Returns: boolean
+      }
       clear_demo: {
         Args: {
           p_store: string
@@ -2599,6 +2685,12 @@ export type Database = {
           leads: number
           buyers: number
         }[]
+      }
+      link_ctwa_referral: {
+        Args: {
+          p_customer: string
+        }
+        Returns: string
       }
       marketing_summary: {
         Args: {
