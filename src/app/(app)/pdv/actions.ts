@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { type ActionResult, fail, ok } from '@/lib/action';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
@@ -60,6 +60,7 @@ export async function pdvSale(payload: PdvSalePayload): Promise<ActionResult<str
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('pdv_sale', { p_payload: payload as never });
   if (error) return fail(error);
+  revalidateTag('orders-badges');
   revalidatePath('/pdv/caixa');
   return ok(data as string);
 }

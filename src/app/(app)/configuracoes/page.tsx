@@ -1,6 +1,7 @@
 import { Tabs } from '@/components/ui';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
+import { storeConfig } from '@/lib/store-cache';
 import { can, type Role } from '@/lib/roles';
 import { SettingsForms } from './settings-forms';
 
@@ -24,28 +25,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const tabs = TABS.filter((t) => !t.admin || admin);
   const tab = tabs.find((t) => t.id === sp.aba)?.id ?? 'vendas';
   const supabase = await createClient();
-  const [
-    { data: settings },
-    { data: store },
-    { data: grids },
-    { data: users },
-    { data: cats },
-    { data: cols },
-    { data: sups },
-  ] = await Promise.all([
-    supabase.from('settings').select('*').eq('store_id', profile.store_id).single(),
+  // configurações, grades, categorias e coleções vêm do cache curto da loja (invalidado ao salvar)
+  const [cfg, { data: store }, { data: users }, { data: sups }] = await Promise.all([
+    storeConfig(profile.store_id),
     supabase.from('stores').select('*').eq('id', profile.store_id).single(),
-    supabase.from('size_grids').select('id, name, sizes, is_default').order('name'),
-    admin
+    admin && tab === 'usuarios'
       ? supabase
           .from('profiles')
           .select('id, full_name, email, phone, role, active, commission_rate_bps, discount_limit_bps')
           .order('full_name')
       : Promise.resolve({ data: [] }),
-    supabase.from('categories').select('id, name').order('sort'),
-    supabase.from('collections').select('id, name').order('name'),
-    supabase.from('suppliers').select('id, name, kind').order('name'),
+    tab === 'catalogo'
+      ? supabase.from('suppliers').select('id, name, kind').order('name')
+      : Promise.resolve({ data: [] }),
   ]);
+  const settings = cfg.settings;
+  const grids = cfg.grids;
+  const cats = cfg.categories;
+  const cols = cfg.collections;
   return (
     <div className="flex flex-col gap-4">
       <Tabs

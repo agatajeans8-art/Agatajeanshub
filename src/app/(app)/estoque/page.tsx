@@ -1,5 +1,5 @@
 import { ArrowDownUp, ChartColumn, ClipboardCheck, PackageCheck } from 'lucide-react';
-import { Badge, ButtonLink, Card, DataTable, StatCard, Tabs } from '@/components/ui';
+import { Badge, ButtonLink, Card, DataTable, Pagination, StatCard, Tabs, pageParams } from '@/components/ui';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { can, type Role } from '@/lib/roles';
@@ -12,7 +12,7 @@ export const metadata = { title: 'Estoque' };
 export default async function StockPage({
   searchParams,
 }: {
-  searchParams: Promise<{ aba?: string; q?: string }>;
+  searchParams: Promise<{ aba?: string; q?: string; pagina?: string }>;
 }) {
   const profile = await requireProfile('stock.view');
   const role = profile.role as Role;
@@ -21,9 +21,38 @@ export default async function StockPage({
   const supabase = await createClient();
   const canMove = can(role, 'stock.move');
 
-  const [{ data: perf }, { data: alerts }] = await Promise.all([
+  // totais, alertas e a aba ativa numa única rodada em paralelo (sem cascata)
+  const { page, from, to } = pageParams(sp.pagina);
+  const [
+    { data: perf },
+    { data: alerts, count: alertsCount },
+    { count: outCount },
+    { count: criticalCount },
+    tabContent,
+  ] = await Promise.all([
     supabase.from('v_product_performance').select('on_hand, reserved, available').eq('active', true),
-    supabase.from('v_stock_alerts').select('*').order('available').limit(300),
+    // só as colunas exibidas, 50 por página (antes: 300 linhas com todas as colunas = 353 KB)
+    supabase
+      .from('v_stock_alerts')
+      .select(
+        'variant_id, ref, name, color, size, level, available, min_stock, avg_daily, coverage_days, suggested_qty',
+        { count: 'exact' },
+      )
+      .order('available')
+      .range(tab === 'alertas' ? from : 0, tab === 'alertas' ? to : 0),
+    supabase
+      .from('v_stock_alerts')
+      .select('variant_id', { count: 'exact', head: true })
+      .eq('level', 'esgotado'),
+    supabase
+      .from('v_stock_alerts')
+      .select('variant_id', { count: 'exact', head: true })
+      .eq('level', 'critico'),
+    tab === 'saldo'
+      ? BalanceTab({ q: sp.q, sp })
+      : tab === 'historico'
+        ? HistoryTab({ sp })
+        : Promise.resolve(null),
   ]);
   const totals = (perf ?? []).reduce<{ on_hand: number; reserved: number; available: number }>(
     (s, p) => ({
@@ -33,8 +62,8 @@ export default async function StockPage({
     }),
     { on_hand: 0, reserved: 0, available: 0 },
   );
-  const out = (alerts ?? []).filter((a) => a.level === 'esgotado').length;
-  const critical = (alerts ?? []).filter((a) => a.level === 'critico').length;
+  const out = outCount ?? 0;
+  const critical = criticalCount ?? 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -66,7 +95,7 @@ export default async function StockPage({
             {
               id: 'alertas',
               label: 'Produto acabando',
-              count: alerts?.length ?? 0,
+              count: alertsCount ?? 0,
               href: '/estoque?aba=alertas',
             },
             { id: 'saldo', label: 'Saldo por variação', href: '/estoque?aba=saldo' },
@@ -143,27 +172,31 @@ export default async function StockPage({
               },
             ]}
           />
+          <div className="mt-3">
+            <Pagination page={page} total={alertsCount ?? 0} path="/estoque" params={sp} />
+          </div>
         </Card>
       )}
-      {tab === 'saldo' && <BalanceTab q={sp.q} />}
-      {tab === 'historico' && <HistoryTab />}
+      {tabContent}
     </div>
   );
 }
 
-async function BalanceTab({ q }: { q?: string }) {
+async function BalanceTab({ q, sp }: { q?: string; sp: Record<string, string | undefined> }) {
   const supabase = await createClient();
+  const { page, from, to } = pageParams(sp.pagina);
   let query = supabase
     .from('product_variants')
     .select(
       'id, sku, color, size, min_stock, products!inner(ref, name, active), stock_balances(on_hand, reserved, available)',
+      { count: 'exact' },
     )
     .eq('active', true)
     .eq('products.active', true)
     .order('sku')
-    .limit(500);
+    .range(from, to);
   if (q) query = query.or(`sku.ilike.%${q.replace(/[%,]/g, '')}%,ean.eq.${q.replace(/\D/g, '') || '0'}`);
-  const { data } = await query;
+  const { data, count } = await query;
   const rows = (data ?? []).map((v) => {
     const b = (v.stock_balances as unknown as {
       on_hand: number;
@@ -219,17 +252,23 @@ async function BalanceTab({ q }: { q?: string }) {
           },
         ]}
       />
+      <div className="mt-3">
+        <Pagination page={page} total={count ?? 0} path="/estoque" params={sp} />
+      </div>
     </Card>
   );
 }
 
-async function HistoryTab() {
+async function HistoryTab({ sp }: { sp: Record<string, string | undefined> }) {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { page, from, to } = pageParams(sp.pagina);
+  const { data, count } = await supabase
     .from('stock_movements')
-    .select('id, type, qty, reference, note, created_at, product_variants(sku), profiles(full_name)')
+    .select('id, type, qty, reference, note, created_at, product_variants(sku), profiles(full_name)', {
+      count: 'exact',
+    })
     .order('created_at', { ascending: false })
-    .limit(200);
+    .range(from, to);
   const rows = (data ?? []).map((m) => ({
     id: m.id,
     type: m.type as MovementType,
@@ -265,6 +304,9 @@ async function HistoryTab() {
           { key: 'user', label: 'Usuário', hideOnMobile: true },
         ]}
       />
+      <div className="mt-3">
+        <Pagination page={page} total={count ?? 0} path="/estoque" params={sp} />
+      </div>
     </Card>
   );
 }

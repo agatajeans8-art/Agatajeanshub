@@ -40,3 +40,25 @@ Retome lendo este arquivo e `git log`.
 
 ## Pendências
 Ver PENDENCIAS.md.
+
+## Performance (03/12/2026)
+Medido em produção (Vercel gru1 + Supabase Nano sa-east-1), admin, navegação pelo menu, mediana:
+
+| Tela | Antes | Depois |
+|---|---|---|
+| Login → painel | 10,6 s | 2,3 s |
+| Painel (todos os cards) | 9,3 s | 0,73 s (tela aparece em 0,26 s) |
+| Produtos | 8,9 s | 0,40 s |
+| Estoque | 2,6 s | 0,49 s |
+| Análise de estoque (carga) | 9,2 s | 0,48 s |
+| Pedidos | 1,5 s | 0,62 s |
+| PDV | 1,1 s | 0,46 s |
+| Clientes | 1,2 s | 0,41 s |
+| Metas / Marketing / Configurações | 1,0–1,7 s | 0,40–0,52 s |
+| Vendedora (5 telas) | 0,7–1,6 s | 0,15–0,63 s |
+
+Causas corrigidas: RLS avaliada por linha (policies com `(select …)`), views varrendo pedidos (agregados
+diários `sales_daily`/`sales_daily_items` por trigger), layout recalculando meta a cada clique (cache 30 s),
+`getUser` no middleware e em cada tela (`getClaims` local + perfil em cache), consultas em cascata, listas sem
+paginação (50/página), payloads grandes (alertas 353 KB → colunas mínimas), Realtime sem debounce.
+Ferramentas: `scripts/perf/measure.mjs` (produção) e `PERF_LOG=1` (tempo de cada consulta no servidor).

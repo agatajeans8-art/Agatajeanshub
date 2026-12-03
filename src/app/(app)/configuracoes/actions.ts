@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { type ActionResult, fail, ok } from '@/lib/action';
 import { requireProfile } from '@/lib/auth';
@@ -29,6 +29,7 @@ export async function saveStore(d: {
     })
     .eq('id', profile.store_id);
   if (error) return fail(error);
+  revalidateTag(`store:${profile.store_id}`);
   revalidatePath('/configuracoes');
   return ok();
 }
@@ -62,6 +63,7 @@ export async function saveSettings(patch: Record<string, unknown>): Promise<Acti
     .update(clean as never)
     .eq('store_id', profile.store_id);
   if (error) return fail(error);
+  revalidateTag(`store:${profile.store_id}`);
   revalidatePath('/configuracoes');
   return ok();
 }
@@ -75,6 +77,7 @@ export async function saveGrid(d: { id?: string; name: string; sizes: string[] }
     ? await supabase.from('size_grids').update(row).eq('id', d.id)
     : await supabase.from('size_grids').insert(row);
   if (error) return fail(error);
+  revalidateTag(`store:${profile.store_id}`);
   revalidatePath('/configuracoes');
   return ok();
 }
@@ -90,6 +93,7 @@ export async function saveSimple(
     .from(table)
     .insert({ store_id: profile.store_id, name, ...extra } as never);
   if (error) return fail(error);
+  revalidateTag(`store:${profile.store_id}`);
   revalidatePath('/configuracoes');
   return ok();
 }
@@ -162,6 +166,8 @@ export async function updateUser(
     .update(p as never)
     .eq('id', id);
   if (error) return fail(error);
+  revalidateTag(`profile:${id}`);
+  revalidateTag(`store:${profile.store_id}`);
   try {
     await createAdminClient()
       .from('audit_log')

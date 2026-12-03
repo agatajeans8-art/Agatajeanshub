@@ -16,10 +16,9 @@ export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const path = request.nextUrl.pathname;
-  const isPublic = path === '/' ? false : PUBLIC.some((p) => path.startsWith(p));
+  const isPublic = path !== '/' && PUBLIC.some((p) => path.startsWith(p));
+  if (isPublic) return NextResponse.next();
   if (!url || !key) {
-    // Sem Supabase configurado: só as telas públicas funcionam
-    if (isPublic) return NextResponse.next();
     const to = request.nextUrl.clone();
     to.pathname = '/login';
     return NextResponse.redirect(to);
@@ -35,10 +34,10 @@ export async function middleware(request: NextRequest) {
       },
     },
   });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user && !isPublic) {
+  // getClaims valida o JWT localmente (chaves ES256 via JWKS em cache) e só renova a sessão
+  // quando o token expira — sem ida ao servidor de Auth a cada navegação.
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) {
     const to = request.nextUrl.clone();
     to.pathname = '/login';
     to.searchParams.set('next', path);
@@ -48,5 +47,8 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon|icons|brand|fonts|sw.js|robots.txt).*)'],
+  // não roda em estáticos, imagens, fontes, ícones, PWA, link público, webhook nem rotas de API públicas
+  matcher: [
+    '/((?!_next/static|_next/image|_next/data|favicon|icons/|brand/|fonts/|sw\\.js|robots\\.txt|manifest\\.webmanifest|offline|p/|w$|w\\?|api/whatsapp|design|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2|css|js|map)$).*)',
+  ],
 };

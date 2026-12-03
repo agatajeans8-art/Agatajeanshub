@@ -1,6 +1,7 @@
 import { Grid3x3, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { Badge, ButtonLink, Card, DataTable, Money } from '@/components/ui';
+import { Badge, ButtonLink, Card, DataTable, Money, Pagination, pageParams } from '@/components/ui';
+import { storeSellers } from '@/lib/store-cache';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { SEGMENT_LABELS, SEGMENT_TONE, type RfmSegment } from '@/lib/rfm';
@@ -14,18 +15,33 @@ export const metadata = { title: 'Clientes' };
 export default async function CustomersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; vendedora?: string; uf?: string; origem?: string; segmento?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    vendedora?: string;
+    uf?: string;
+    origem?: string;
+    segmento?: string;
+    pagina?: string;
+  }>;
 }) {
-  await requireProfile('customers.view_all');
+  const profile = await requireProfile('customers.view_all');
   const sp = await searchParams;
   const supabase = await createClient();
+  const { page, from, to } = pageParams(sp.pagina);
+  // filtro por segmento vem do RFM: restringe pelos ids do segmento (no servidor)
+  let segIds: string[] | null = null;
+  if (sp.segmento) {
+    const { data } = await supabase.from('v_rfm').select('customer_id').eq('segment', sp.segmento);
+    segIds = (data ?? []).map((r) => r.customer_id!).filter(Boolean);
+  }
   let q = supabase
     .from('customers')
     .select(
-      'id, name, trade_name, whatsapp, city, state, origin, seller_id, last_order_at, created_at, profiles!customers_seller_id_fkey(full_name)',
+      'id, name, trade_name, whatsapp, city, state, origin, last_order_at, profiles!customers_seller_id_fkey(full_name)',
+      { count: 'exact' },
     )
     .order('name')
-    .limit(500);
+    .range(from, to);
   if (sp.q) {
     const t = sp.q.replace(/[%,()]/g, '');
     q = q.or(
@@ -35,24 +51,25 @@ export default async function CustomersPage({
   if (sp.vendedora) q = q.eq('seller_id', sp.vendedora);
   if (sp.uf) q = q.eq('state', sp.uf);
   if (sp.origem) q = q.eq('origin', sp.origem as never);
-  const [{ data: customers }, { data: rfm }, { data: sellers }] = await Promise.all([
+  if (segIds) q = q.in('id', segIds.length ? segIds : ['00000000-0000-0000-0000-000000000000']);
+  // tudo em paralelo: lista paginada, RFM (colunas mínimas) e vendedoras (cache)
+  const [{ data: customers, count }, { data: rfm }, sellers] = await Promise.all([
     q,
     supabase.from('v_rfm').select('customer_id, segment, lifetime_cents, lifetime_orders'),
-    supabase.from('profiles').select('id, full_name').eq('role', 'vendedora').order('full_name'),
+    storeSellers(profile.store_id),
   ]);
   const seg = new Map((rfm ?? []).map((r) => [r.customer_id, r]));
-  let rows = (customers ?? []).map((c) => ({
+  const rows = (customers ?? []).map((c) => ({
     ...c,
     seller: (c.profiles as unknown as { full_name: string } | null)?.full_name ?? '—',
     segment: seg.get(c.id)?.segment as RfmSegment | undefined,
     lifetime: Number(seg.get(c.id)?.lifetime_cents ?? 0),
     orders: Number(seg.get(c.id)?.lifetime_orders ?? 0),
   }));
-  if (sp.segmento) rows = rows.filter((r) => r.segment === sp.segmento);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <CustomerFilters sellers={sellers ?? []} />
+        <CustomerFilters sellers={sellers} />
         <div className="flex gap-2">
           <ButtonLink href="/clientes/rfm" variant="secondary" iconLeft={Grid3x3}>
             Matriz RFM
@@ -117,6 +134,7 @@ export default async function CustomersPage({
           ]}
         />
       </Card>
+      <Pagination page={page} total={count ?? 0} path="/clientes" params={sp} />
     </div>
   );
 }

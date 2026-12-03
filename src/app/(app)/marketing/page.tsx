@@ -1,5 +1,16 @@
 import { CircleCheck, CircleX, Clock, MinusCircle } from 'lucide-react';
-import { AreaChart, Badge, Card, DataTable, Money, StatCard, Tabs } from '@/components/ui';
+import {
+  AreaChart,
+  Badge,
+  Card,
+  DataTable,
+  Money,
+  Pagination,
+  StatCard,
+  Tabs,
+  pageParams,
+} from '@/components/ui';
+import { storeSellers } from '@/lib/store-cache';
 import { PeriodPicker } from '@/components/dashboard/period-picker';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
@@ -22,45 +33,58 @@ const ST = {
 export default async function MarketingPage({
   searchParams,
 }: {
-  searchParams: Promise<PeriodParams & { eventos?: string }>;
+  searchParams: Promise<PeriodParams & { eventos?: string; pagina?: string }>;
 }) {
   const profile = await requireProfile('marketing');
   const sp = await searchParams;
   const period = resolvePeriod(sp, 'mes');
   const supabase = await createClient();
   const evFilter = sp.eventos ?? 'todos';
+  const { page, from, to } = pageParams(sp.pagina);
   let evq = supabase
     .from('meta_events_queue')
     .select(
-      'id, event_name, event_id, status, attempts, last_error, created_at, sent_at, value_cents, test_mode, customers(name, trade_name)',
+      'id, event_name, status, attempts, last_error, created_at, sent_at, value_cents, test_mode, customers(name, trade_name)',
+      { count: 'exact' },
     )
     .order('created_at', { ascending: false })
-    .limit(100);
+    .range(from, to);
   if (evFilter !== 'todos') evq = evq.eq('status', evFilter);
-  const [{ data: summary }, { data: leads }, { data: events }, { data: counts }, { data: sellers }] =
-    await Promise.all([
-      supabase.rpc('marketing_summary', {
-        p_store: profile.store_id,
-        p_from: period.range.from,
-        p_to: period.range.to,
-      }),
-      supabase.rpc('leads_per_day', {
-        p_store: profile.store_id,
-        p_from: period.range.from,
-        p_to: period.range.to,
-      }),
-      evq,
-      supabase
-        .from('meta_events_queue')
-        .select('status')
-        .gte('created_at', new Date(Date.now() - 30 * 86_400_000).toISOString()),
-      supabase
-        .from('profiles')
-        .select('id, full_name')
-        .eq('role', 'vendedora')
-        .eq('active', true)
-        .order('full_name'),
-    ]);
+  // contagens no banco (head + count) em vez de baixar todas as linhas de 30 dias
+  const since30 = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const countBy = (st: string) =>
+    supabase
+      .from('meta_events_queue')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', st)
+      .gte('created_at', since30);
+  const [
+    { data: summary },
+    { data: leads },
+    { data: events, count: eventsTotal },
+    sent,
+    pend,
+    failed,
+    skipped,
+    sellers,
+  ] = await Promise.all([
+    supabase.rpc('marketing_summary', {
+      p_store: profile.store_id,
+      p_from: period.range.from,
+      p_to: period.range.to,
+    }),
+    supabase.rpc('leads_per_day', {
+      p_store: profile.store_id,
+      p_from: period.range.from,
+      p_to: period.range.to,
+    }),
+    evq,
+    countBy('sent'),
+    countBy('pending'),
+    countBy('failed'),
+    countBy('skipped'),
+    storeSellers(profile.store_id),
+  ]);
   const rows = summary ?? [];
   const tot = rows.reduce(
     (a, r) => ({
@@ -72,7 +96,13 @@ export default async function MarketingPage({
     }),
     { leads: 0, buyers: 0, orders: 0, revenue: 0, spend: 0 },
   );
-  const c = (s: string) => (counts ?? []).filter((x) => x.status === s).length;
+  const counts: Record<string, number> = {
+    sent: sent.count ?? 0,
+    pending: pend.count ?? 0,
+    failed: failed.count ?? 0,
+    skipped: skipped.count ?? 0,
+  };
+  const c = (s: string) => counts[s] ?? 0;
   const configured = Boolean(
     process.env.META_CAPI_ACCESS_TOKEN && (process.env.META_PIXEL_ID || process.env.META_WABA_ID),
   );
@@ -301,8 +331,16 @@ export default async function MarketingPage({
             },
           ]}
         />
+        <div className="mt-3">
+          <Pagination
+            page={page}
+            total={eventsTotal ?? 0}
+            path="/marketing"
+            params={sp as Record<string, string | undefined>}
+          />
+        </div>
       </Card>
-      <TrackedLink siteUrl={env.siteUrl} sellers={sellers ?? []} />
+      <TrackedLink siteUrl={env.siteUrl} sellers={sellers} />
     </div>
   );
 }

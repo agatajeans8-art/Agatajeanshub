@@ -1,7 +1,7 @@
 'use server';
 
 import { createClient as createPlainClient } from '@supabase/supabase-js';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { type ActionResult, fail, ok } from '@/lib/action';
 import { requireProfile } from '@/lib/auth';
 import { env } from '@/lib/env';
@@ -26,6 +26,7 @@ export interface SaveOrderPayload {
 }
 
 function revalidateOrders(id?: string) {
+  revalidateTag('orders-badges');
   revalidatePath('/pedidos');
   revalidatePath('/vendedora');
   if (id) revalidatePath(`/pedidos/${id}`);

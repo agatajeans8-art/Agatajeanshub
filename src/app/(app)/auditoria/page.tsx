@@ -1,4 +1,4 @@
-import { Badge, Card, DataTable } from '@/components/ui';
+import { Badge, Card, DataTable, Pagination, pageParams } from '@/components/ui';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { formatDateTimeBR } from '@/lib/dates';
@@ -40,17 +40,22 @@ function describe(action: string, d: Record<string, unknown>): string {
   }
 }
 
-export default async function AuditPage({ searchParams }: { searchParams: Promise<{ acao?: string }> }) {
+export default async function AuditPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ acao?: string; pagina?: string }>;
+}) {
   await requireProfile('audit');
   const sp = await searchParams;
   const supabase = await createClient();
+  const { page, from, to } = pageParams(sp.pagina);
   let q = supabase
     .from('audit_log')
-    .select('id, action, entity, data, created_at, profiles(full_name)')
+    .select('id, action, entity, data, created_at, profiles(full_name)', { count: 'exact' })
     .order('created_at', { ascending: false })
-    .limit(300);
+    .range(from, to);
   if (sp.acao) q = q.eq('action', sp.acao);
-  const { data } = await q;
+  const { data, count } = await q;
   return (
     <Card
       title="Ações sensíveis"
@@ -90,6 +95,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           },
         ]}
       />
+      <div className="mt-3">
+        <Pagination page={page} total={count ?? 0} path="/auditoria" params={sp} />
+      </div>
     </Card>
   );
 }

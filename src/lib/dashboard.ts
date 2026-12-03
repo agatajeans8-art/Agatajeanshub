@@ -1,14 +1,8 @@
 import 'server-only';
+import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import {
-  addDays,
-  eachDay,
-  endOfMonth,
-  shortDayLabel,
-  startOfMonth,
-  today,
-  type BusinessCalendar,
-} from '@/lib/dates';
+import { storeConfig } from '@/lib/store-cache';
+import { addDays, eachDay, shortDayLabel, startOfMonth, today, type BusinessCalendar } from '@/lib/dates';
 import { goalProgress } from '@/lib/goals';
 import type { ResolvedPeriod } from '@/lib/period';
 
@@ -39,15 +33,8 @@ export interface DashboardFilters {
 const num = (v: unknown) => Number(v ?? 0);
 
 export async function loadCalendar(storeId: string): Promise<BusinessCalendar> {
-  const supabase = await createClient();
-  const [{ data: s }, { data: h }] = await Promise.all([
-    supabase.from('settings').select('working_weekdays').eq('store_id', storeId).maybeSingle(),
-    supabase.from('holidays').select('day'),
-  ]);
-  return {
-    workingWeekdays: s?.working_weekdays ?? [1, 2, 3, 4, 5, 6],
-    holidays: (h ?? []).map((x) => x.day),
-  };
+  const cfg = await storeConfig(storeId);
+  return { workingWeekdays: cfg.settings?.working_weekdays ?? [1, 2, 3, 4, 5, 6], holidays: cfg.holidays };
 }
 
 export async function loadKpis(storeId: string, p: ResolvedPeriod, f: DashboardFilters) {
@@ -149,7 +136,7 @@ export async function loadRanking(storeId: string, p: ResolvedPeriod) {
   return data ?? [];
 }
 
-/** Meta do mês corrente (independe do período escolhido) com projeção por dias úteis. */
+/** Meta do mês corrente (independe do período escolhido) com projeção por dias úteis — lê os agregados diários. */
 export async function loadGoal(
   storeId: string,
   sellerId: string | null,
@@ -161,23 +148,19 @@ export async function loadGoal(
   const month = startOfMonth(t);
   let gq = supabase.from('goals').select('amount_cents').eq('store_id', storeId).eq('month', month);
   gq = sellerId ? gq.eq('seller_id', sellerId) : gq.is('seller_id', null);
-  const [{ data: g }, { data: k }] = await Promise.all([
-    gq.maybeSingle(),
-    supabase.rpc('kpi_period', {
-      p_store: storeId,
-      p_from: month,
-      p_to: endOfMonth(t) < t ? endOfMonth(t) : t,
-      p_seller: sellerId ?? undefined,
-      p_channel: channel ?? undefined,
-    }),
-  ]);
-  const sold = num((k as unknown as Kpis | null)?.revenue_cents);
+  let sq = supabase
+    .from('sales_daily')
+    .select('revenue_cents, commission_cents')
+    .eq('store_id', storeId)
+    .gte('day', month)
+    .lte('day', t);
+  if (sellerId) sq = sq.eq('seller_key', sellerId);
+  if (channel) sq = sq.eq('channel', channel);
+  const [{ data: g }, { data: rows }] = await Promise.all([gq.maybeSingle(), sq]);
+  const sold = (rows ?? []).reduce((s, r) => s + num(r.revenue_cents), 0);
+  const commission = (rows ?? []).reduce((s, r) => s + num(r.commission_cents), 0);
   const goal = num(g?.amount_cents);
-  return {
-    ...goalProgress(goal, sold, t, cal),
-    month,
-    commission_cents: num((k as unknown as Kpis | null)?.commission_cents),
-  };
+  return { ...goalProgress(goal, sold, t, cal), month, commission_cents: commission };
 }
 
 export async function loadStockWatch(storeId: string) {
@@ -215,3 +198,20 @@ export async function loadAttention(storeId: string) {
 export function yesterday(): string {
   return addDays(today(), -1);
 }
+
+// ---- versões com memo por requisição (vários cards do painel pedem os mesmos dados) ----
+// React cache compara argumentos por identidade: usamos só strings e remontamos período/filtros.
+type F = DashboardFilters;
+const encode = (p: ResolvedPeriod, f: F) => JSON.stringify([p, f]);
+const decode = (k: string) => JSON.parse(k) as [ResolvedPeriod, F];
+const kpisMemo = cache((storeId: string, k: string) => {
+  const [p, f] = decode(k);
+  return loadKpis(storeId, p, f);
+});
+const breakdownsMemo = cache((storeId: string, k: string) => {
+  const [p, f] = decode(k);
+  return loadBreakdowns(storeId, p, f);
+});
+export const kpisFor = (storeId: string, p: ResolvedPeriod, f: F) => kpisMemo(storeId, encode(p, f));
+export const breakdownsFor = (storeId: string, p: ResolvedPeriod, f: F) =>
+  breakdownsMemo(storeId, encode(p, f));

@@ -1,6 +1,7 @@
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { loadBuilderConfig } from '@/lib/order-config';
+import { storeSellers } from '@/lib/store-cache';
 import { OpenCash } from './open-cash';
 import { PdvScreen } from './pdv-screen';
 
@@ -22,12 +23,7 @@ export default async function PdvPage({
       .eq('status', 'aberto')
       .maybeSingle(),
     loadBuilderConfig(profile),
-    supabase
-      .from('profiles')
-      .select('id, full_name')
-      .eq('role', 'vendedora')
-      .eq('active', true)
-      .order('full_name'),
+    storeSellers(profile.store_id).then((data) => ({ data })),
   ]);
   if (!session) return <OpenCash />;
   return (

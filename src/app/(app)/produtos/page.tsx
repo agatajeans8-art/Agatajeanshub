@@ -1,6 +1,7 @@
 import { Plus, Printer, Shirt } from 'lucide-react';
 import Link from 'next/link';
-import { Badge, ButtonLink, Card, EmptyState, Money } from '@/components/ui';
+import { Badge, ButtonLink, Card, EmptyState, Money, Pagination, pageParams } from '@/components/ui';
+import { storeConfig } from '@/lib/store-cache';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { can, type Role } from '@/lib/roles';
@@ -11,32 +12,33 @@ export const metadata = { title: 'Produtos' };
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; cat?: string; status?: string }>;
+  searchParams: Promise<{ q?: string; cat?: string; status?: string; pagina?: string }>;
 }) {
   const profile = await requireProfile('products.view');
   const sp = await searchParams;
   const supabase = await createClient();
+  const { page, from, to } = pageParams(sp.pagina);
   let query = supabase
     .from('products')
     .select(
-      'id, ref, name, fit, wash, wholesale_price_cents, active, cover_image_url, category_id, categories(name), product_variants(count)',
+      'id, ref, name, wholesale_price_cents, active, cover_image_url, categories(name), product_variants(stock_balances(available))',
+      { count: 'exact' },
     )
-    .order('ref');
+    .order('ref')
+    .range(from, to);
   if (sp.q)
-    query = query.or(`ref.ilike.%${sp.q.replace(/[%,]/g, '')}%,name.ilike.%${sp.q.replace(/[%,]/g, '')}%`);
+    query = query.or(
+      `ref.ilike.%${sp.q.replace(/[%,()]/g, '')}%,name.ilike.%${sp.q.replace(/[%,()]/g, '')}%`,
+    );
   if (sp.cat) query = query.eq('category_id', sp.cat);
   if (sp.status !== 'todos') query = query.eq('active', sp.status !== 'inativos');
-  const [{ data: products }, { data: cats }, { data: perf }] = await Promise.all([
-    query.limit(300),
-    supabase.from('categories').select('id, name').order('sort'),
-    supabase.from('v_product_performance').select('product_id, available, on_hand, qty_30d'),
-  ]);
-  const stock = new Map((perf ?? []).map((p) => [p.product_id, p]));
+  const [{ data: products, count }, cfg] = await Promise.all([query, storeConfig(profile.store_id)]);
+  const cats = cfg.categories;
   const canEdit = can(profile.role as Role, 'products.edit');
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ProductFilters categories={cats ?? []} />
+        <ProductFilters categories={cats} />
         <div className="flex gap-2">
           <ButtonLink href="/produtos/etiquetas" variant="secondary" iconLeft={Printer}>
             Etiquetas
@@ -59,9 +61,9 @@ export default async function ProductsPage({
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((p) => {
-            const s = stock.get(p.id);
-            const variants = (p.product_variants as unknown as { count: number }[])[0]?.count ?? 0;
-            const available = Number(s?.available ?? 0);
+            const vs = p.product_variants as unknown as { stock_balances: { available: number } | null }[];
+            const variants = vs.length;
+            const available = vs.reduce((t, v) => t + Number(v.stock_balances?.available ?? 0), 0);
             return (
               <Link key={p.id} href={`/produtos/${p.id}`} className="group no-underline hover:no-underline">
                 <article className="flex h-full gap-3 rounded-card border border-line-subtle bg-card p-3 shadow-xs transition-shadow duration-[var(--dur-base)] group-hover:shadow-md">
@@ -108,6 +110,7 @@ export default async function ProductsPage({
           })}
         </div>
       )}
+      <Pagination page={page} total={count ?? 0} path="/produtos" params={sp} />
     </div>
   );
 }

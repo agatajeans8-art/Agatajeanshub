@@ -1972,6 +1972,120 @@ export type Database = {
           },
         ]
       }
+      sales_daily: {
+        Row: {
+          channel: Database["public"]["Enums"]["order_channel"]
+          commission_cents: number
+          created_at: string
+          day: string
+          discount_cents: number
+          orders: number
+          pieces: number
+          revenue_cents: number
+          seller_key: string
+          shipping_cents: number
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: Database["public"]["Enums"]["order_channel"]
+          commission_cents?: number
+          created_at?: string
+          day: string
+          discount_cents?: number
+          orders?: number
+          pieces?: number
+          revenue_cents?: number
+          seller_key: string
+          shipping_cents?: number
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["order_channel"]
+          commission_cents?: number
+          created_at?: string
+          day?: string
+          discount_cents?: number
+          orders?: number
+          pieces?: number
+          revenue_cents?: number
+          seller_key?: string
+          shipping_cents?: number
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_daily_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_daily_items: {
+        Row: {
+          channel: Database["public"]["Enums"]["order_channel"]
+          color: string
+          created_at: string
+          day: string
+          gross_cents: number
+          net_cents: number
+          order_lines: number
+          product_id: string
+          qty: number
+          seller_key: string
+          size: string
+          store_id: string
+          updated_at: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: Database["public"]["Enums"]["order_channel"]
+          color: string
+          created_at?: string
+          day: string
+          gross_cents?: number
+          net_cents?: number
+          order_lines?: number
+          product_id: string
+          qty?: number
+          seller_key: string
+          size: string
+          store_id: string
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["order_channel"]
+          color?: string
+          created_at?: string
+          day?: string
+          gross_cents?: number
+          net_cents?: number
+          order_lines?: number
+          product_id?: string
+          qty?: number
+          seller_key?: string
+          size?: string
+          store_id?: string
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_daily_items_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       settings: {
         Row: {
           closed_grid_discount_bps: number
@@ -2446,21 +2560,7 @@ export type Database = {
         ComputedFields: never
         Relationships: [
           {
-            foreignKeyName: "order_items_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "order_items_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_product_performance"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "orders_store_id_fkey"
+            foreignKeyName: "sales_daily_items_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -2558,16 +2658,31 @@ export type Database = {
           store_id: string | null
         }
         ComputedFields: never
+        Insert: {
+          channel?: Database["public"]["Enums"]["order_channel"] | null
+          commission_cents?: number | null
+          day?: string | null
+          orders?: number | null
+          pieces?: number | null
+          revenue_cents?: number | null
+          seller_id?: never
+          shipping_cents?: number | null
+          store_id?: string | null
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["order_channel"] | null
+          commission_cents?: number | null
+          day?: string | null
+          orders?: number | null
+          pieces?: number | null
+          revenue_cents?: number | null
+          seller_id?: never
+          shipping_cents?: number | null
+          store_id?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: "orders_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_store_id_fkey"
+            foreignKeyName: "sales_daily_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -2895,8 +3010,13 @@ export type Database = {
           variant_id: string
         }[]
       }
+      rebuild_sales_aggregates: { Args: { p_store: string }; Returns: number }
       refresh_reserved: { Args: { p_variants: string[] }; Returns: undefined }
       refresh_rfm: { Args: Record<PropertyKey, never>; Returns: undefined }
+      refresh_sales_day: {
+        Args: { p_day: string; p_store: string }
+        Returns: undefined
+      }
       register_return: {
         Args: {
           p_items: Json
@@ -3022,6 +3142,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      seller_key: { Args: { p: string }; Returns: string }
       seller_ranking: {
         Args: { p_from: string; p_store: string; p_to: string }
         Returns: {

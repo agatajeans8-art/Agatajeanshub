@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { type ActionResult, fail, ok } from '@/lib/action';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
@@ -14,6 +14,7 @@ export async function updateMyProfile(name: string, phone: string): Promise<Acti
     .update({ full_name: name, phone: toE164BR(phone) ?? (phone || null) })
     .eq('id', p.id);
   if (error) return fail(error);
+  revalidateTag(`profile:${p.id}`);
   revalidatePath('/perfil');
   return ok();
 }

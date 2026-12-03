@@ -42,10 +42,9 @@ export default async function SellerHome({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const period = resolvePeriod(sp, 'mes');
   const supabase = await createClient();
-  const cal = await loadCalendar(profile.store_id);
   const [kpis, goal, ranking, { data: rule }, { data: rfm }, { data: openOrders }] = await Promise.all([
     loadKpis(profile.store_id, period, { seller: profile.id }),
-    loadGoal(profile.store_id, profile.id, cal),
+    loadCalendar(profile.store_id).then((cal) => loadGoal(profile.store_id, profile.id, cal)),
     loadRanking(profile.store_id, { ...period, range: { from: startOfMonth(today()), to: today() } }),
     supabase
       .from('commission_rules')

@@ -4,13 +4,13 @@ import type { Profile } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { DEFAULT_DISCOUNT_LIMIT_BPS, type Role } from '@/lib/roles';
 import { createClient } from '@/lib/supabase/server';
+import { storeConfig } from '@/lib/store-cache';
 
 export async function loadBuilderConfig(profile: Profile) {
-  const supabase = await createClient();
-  const [{ data: settings }, { data: grids }] = await Promise.all([
-    supabase.from('settings').select('*').eq('store_id', profile.store_id).maybeSingle(),
-    supabase.from('size_grids').select('id, sizes'),
-  ]);
+  // configurações e grades vêm do cache curto da loja (60 s, invalidado ao salvar)
+  const cfg = await storeConfig(profile.store_id);
+  const settings = cfg.settings;
+  const grids = cfg.grids;
   const limits = (settings?.discount_limits ?? {}) as Record<string, number>;
   const role = profile.role as Role;
   const paymentHint = [
@@ -20,7 +20,7 @@ export async function loadBuilderConfig(profile: Profile) {
     .filter(Boolean)
     .join('\n');
   return {
-    grids: Object.fromEntries((grids ?? []).map((g) => [g.id, g.sizes])) as Record<string, string[]>,
+    grids: Object.fromEntries(grids.map((g) => [g.id, g.sizes])) as Record<string, string[]>,
     minRule: {
       min_pieces: settings?.min_order_pieces ?? 10,
       min_value_cents: Number(settings?.min_order_value_cents ?? 0),

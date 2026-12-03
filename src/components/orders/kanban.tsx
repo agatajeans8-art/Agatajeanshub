@@ -32,29 +32,59 @@ export interface KanbanOrder {
   tracking_code: string | null;
 }
 
-/** Recarrega a página quando pedidos mudam (Realtime respeita a RLS do usuário). */
+// ---- Realtime de pedidos: UMA assinatura compartilhada, com contagem de uso e limpeza ao sair ----
+type Listener = () => void;
+const listeners = new Set<Listener>();
+let channel: { unsubscribe: () => unknown } | null = null;
+let pending = false;
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+function notify() {
+  if (typeof document !== 'undefined' && document.hidden) {
+    pending = true; // aba em segundo plano: recarrega quando voltar
+    return;
+  }
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => listeners.forEach((l) => l()), 2000); // agrupa rajadas de mudanças
+}
+
+function onVisible() {
+  if (!document.hidden && pending) {
+    pending = false;
+    notify();
+  }
+}
+
+function subscribe(l: Listener) {
+  listeners.add(l);
+  if (!channel) {
+    try {
+      const supabase = createClient();
+      const ch = supabase
+        .channel('orders-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, notify)
+        .subscribe();
+      channel = { unsubscribe: () => supabase.removeChannel(ch) };
+      document.addEventListener('visibilitychange', onVisible);
+    } catch {
+      // sem Supabase configurado
+    }
+  }
+  return () => {
+    listeners.delete(l);
+    if (!listeners.size && channel) {
+      channel.unsubscribe();
+      channel = null;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    }
+  };
+}
+
+/** Recarrega os dados quando pedidos mudam (Realtime respeita a RLS do usuário). */
 export function useOrdersRealtime() {
   const router = useRouter();
-  useEffect(() => {
-    let t: ReturnType<typeof setTimeout> | null = null;
-    let supabase: ReturnType<typeof createClient> | null = null;
-    try {
-      supabase = createClient();
-    } catch {
-      return;
-    }
-    const ch = supabase
-      .channel('orders-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
-        if (t) clearTimeout(t);
-        t = setTimeout(() => router.refresh(), 400);
-      })
-      .subscribe();
-    return () => {
-      if (t) clearTimeout(t);
-      supabase?.removeChannel(ch);
-    };
-  }, [router]);
+  useEffect(() => subscribe(() => router.refresh()), [router]);
 }
 
 export function OrdersKanban({

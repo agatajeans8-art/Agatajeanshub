@@ -15,27 +15,36 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
   const end = endOfMonth(month);
   const refDate = t >= month && t <= end ? t : t > end ? end : month;
   const supabase = await createClient();
-  const cal = await loadCalendar(profile.store_id);
-  const [{ data: sellers }, { data: goals }, { data: rules }, { data: holidays }, { data: ranking }] =
-    await Promise.all([
-      supabase
-        .from('profiles')
-        .select('id, full_name, commission_rate_bps')
-        .eq('role', 'vendedora')
-        .eq('active', true)
-        .order('full_name'),
-      supabase.from('goals').select('seller_id, amount_cents').eq('month', month),
-      supabase.from('commission_rules').select('seller_id, rate_bps, goal_bonus_bps, goal_bonus_fixed_cents'),
-      supabase.from('holidays').select('id, day, name').order('day'),
-      supabase.rpc('seller_ranking', { p_store: profile.store_id, p_from: month, p_to: end }),
-    ]);
-  const { data: storeKpi } = await supabase.rpc('kpi_period', {
-    p_store: profile.store_id,
-    p_from: month,
-    p_to: end,
-  });
+  // uma única rodada em paralelo (calendário vem do cache da loja; vendido do mês dos agregados)
+  const [
+    cal,
+    { data: sellers },
+    { data: goals },
+    { data: rules },
+    { data: holidays },
+    { data: ranking },
+    { data: monthRows },
+  ] = await Promise.all([
+    loadCalendar(profile.store_id),
+    supabase
+      .from('profiles')
+      .select('id, full_name, commission_rate_bps')
+      .eq('role', 'vendedora')
+      .eq('active', true)
+      .order('full_name'),
+    supabase.from('goals').select('seller_id, amount_cents').eq('month', month),
+    supabase.from('commission_rules').select('seller_id, rate_bps, goal_bonus_bps, goal_bonus_fixed_cents'),
+    supabase.from('holidays').select('id, day, name').order('day'),
+    supabase.rpc('seller_ranking', { p_store: profile.store_id, p_from: month, p_to: end }),
+    supabase
+      .from('sales_daily')
+      .select('revenue_cents')
+      .eq('store_id', profile.store_id)
+      .gte('day', month)
+      .lte('day', end),
+  ]);
   const storeGoal = Number(goals?.find((g) => !g.seller_id)?.amount_cents ?? 0);
-  const storeSold = Number((storeKpi as { revenue_cents?: number } | null)?.revenue_cents ?? 0);
+  const storeSold = (monthRows ?? []).reduce((s, r) => s + Number(r.revenue_cents), 0);
   const rows = (sellers ?? []).map((s) => {
     const goal = Number(goals?.find((g) => g.seller_id === s.id)?.amount_cents ?? 0);
     const sold = Number(ranking?.find((r) => r.seller_id === s.id)?.revenue_cents ?? 0);

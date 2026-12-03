@@ -616,3 +616,49 @@ export function Money({
     </span>
   );
 }
+
+// ---------------- Skeleton (carregamento) ----------------
+export function Skeleton({ className }: { className?: string }) {
+  return <span aria-hidden className={cn('block animate-pulse rounded-sm bg-neutral-150', className)} />;
+}
+
+export function CardSkeleton({
+  lines = 3,
+  className,
+  tall,
+}: {
+  lines?: number;
+  className?: string;
+  tall?: boolean;
+}) {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Carregando"
+      className={cn(
+        'flex flex-col gap-3 rounded-card border border-line-subtle bg-card p-5 shadow-xs',
+        tall && 'min-h-64',
+        className,
+      )}
+    >
+      <Skeleton className="h-4 w-1/3" />
+      {Array.from({ length: lines }).map((_, i) => (
+        <Skeleton key={i} className={cn('h-3', i % 2 ? 'w-2/3' : 'w-5/6')} />
+      ))}
+      {tall && <Skeleton className="mt-auto h-32 w-full" />}
+    </div>
+  );
+}
+
+export function PageSkeleton({ cards = 6 }: { cards?: number }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4">
+      <Skeleton className="h-8 w-64" />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: cards }).map((_, i) => (
+          <CardSkeleton key={i} lines={i % 2 ? 4 : 3} tall={i < 2} />
+        ))}
+      </div>
+    </div>
+  );
+}

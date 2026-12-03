@@ -598,6 +598,33 @@ describe('atribuição Meta', () => {
   });
 });
 
+describe('agregados diários', () => {
+  it('sales_daily e sales_daily_items batem com os pedidos em todos os dias', async () => {
+    const diff = await q(`
+      with det as (
+        select store_id, (paid_at at time zone 'America/Sao_Paulo')::date d, sum(subtotal_cents - discount_cents) rev, count(*) n, sum(items_count) pcs
+          from orders where paid_at is not null and status <> 'cancelado' group by 1, 2),
+      agg as (select store_id, day d, sum(revenue_cents) rev, sum(orders) n, sum(pieces) pcs from sales_daily group by 1, 2)
+      select coalesce(det.d, agg.d) from det full join agg on agg.store_id = det.store_id and agg.d = det.d
+       where det.rev is distinct from agg.rev or det.n is distinct from agg.n or det.pcs is distinct from agg.pcs`);
+    expect(diff).toEqual([]);
+    const items = await q(`
+      select (select coalesce(sum(qty),0) from sales_daily_items)::int a,
+             (select coalesce(sum(oi.qty),0) from order_items oi join orders o on o.id = oi.order_id
+               where o.paid_at is not null and o.status <> 'cancelado')::int b`);
+    expect((items[0] as { a: number; b: number }).a).toBe((items[0] as { a: number; b: number }).b);
+  });
+
+  it('vendedora só lê as próprias linhas agregadas', async () => {
+    const seller = ids.sellers[0]!;
+    const rows = await asUser(db, seller, () =>
+      q<{ seller_key: string }>(`select distinct seller_key from sales_daily`),
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.seller_key === seller)).toBe(true);
+  });
+});
+
 describe('limpeza do demo', () => {
   it('clear_demo remove tudo que é demo', async () => {
     await db.query(`select public.clear_demo($1)`, [ids.store]);
@@ -607,5 +634,10 @@ describe('limpeza do demo', () => {
               (select count(*)::int from customers where is_demo) c`,
     );
     expect(c).toEqual({ o: 0, p: 0, c: 0 });
+    const agg = await one<{ a: string; d: string }>(
+      `select (select coalesce(sum(revenue_cents),0) from sales_daily)::text a,
+              (select coalesce(sum(subtotal_cents - discount_cents),0) from orders where paid_at is not null and status <> 'cancelado')::text d`,
+    );
+    expect(agg.a).toBe(agg.d);
   });
 });
