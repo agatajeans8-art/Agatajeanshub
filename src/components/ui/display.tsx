@@ -41,7 +41,9 @@ export function Card({
       {...rest}
     >
       {(title || action) && (
-        <header className="flex min-h-8 items-center justify-between gap-3">
+        <header
+          className={cn('flex min-h-8 flex-wrap items-center justify-between gap-3', !padded && 'px-5 pt-5')}
+        >
           <div className="min-w-0">
             {title && <h3 className="type-card-title truncate">{title}</h3>}
             {subtitle && (

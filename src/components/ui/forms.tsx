@@ -176,7 +176,7 @@ export const SearchInput = forwardRef<
 /** Select nativo estilizado (melhor no celular e em formulários). */
 export const NativeSelect = forwardRef<
   HTMLSelectElement,
-  SelectHTMLAttributes<HTMLSelectElement> & {
+  Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
     label?: ReactNode;
     hint?: ReactNode;
     error?: ReactNode;

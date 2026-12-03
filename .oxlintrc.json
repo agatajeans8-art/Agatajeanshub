@@ -1,6 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "import", "nextjs"],
+  "plugins": [
+    "react",
+    "typescript",
+    "import",
+    "nextjs"
+  ],
   "categories": {
     "correctness": "error"
   },
@@ -8,7 +13,10 @@
     "no-console": [
       "warn",
       {
-        "allow": ["warn", "error"]
+        "allow": [
+          "warn",
+          "error"
+        ]
       }
     ],
     "react/react-in-jsx-scope": "off",
@@ -25,12 +33,17 @@
       {
         "patterns": [
           {
-            "group": ["@/components/ui/*/*"],
+            "group": [
+              "@/components/ui/*/*"
+            ],
             "message": "Importe componentes do design system por '@/components/ui', não pelos arquivos internos."
           }
         ]
       }
-    ]
+    ],
+    "react/incompatible-library": "off"
   },
-  "ignorePatterns": ["src/types/database.ts"]
+  "ignorePatterns": [
+    "src/types/database.ts"
+  ]
 }
