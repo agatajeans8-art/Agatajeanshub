@@ -19,9 +19,10 @@ export async function searchCustomers(term: string, limit = 10) {
     .limit(limit);
   if (t) {
     const digits = onlyDigits(t);
-    q = digits.length >= 4
-      ? q.or(`whatsapp.ilike.%${digits}%,document.ilike.%${digits}%`)
-      : q.or(`name.ilike.%${t}%,trade_name.ilike.%${t}%,city.ilike.%${t}%`);
+    q =
+      digits.length >= 4
+        ? q.or(`whatsapp.ilike.%${digits}%,document.ilike.%${digits}%`)
+        : q.or(`name.ilike.%${t}%,trade_name.ilike.%${t}%,city.ilike.%${t}%`);
   }
   const { data } = await q;
   return data ?? [];
@@ -33,12 +34,17 @@ const customerSchema = z.object({
   trade_name: z.string().trim().optional().nullable(),
   document: z.string().trim().optional().nullable(),
   whatsapp: z.string().trim().min(8, 'Informe o WhatsApp'),
-  email: z.union([z.email('E-mail inválido'), z.literal('')]).optional().nullable(),
+  email: z
+    .union([z.email('E-mail inválido'), z.literal('')])
+    .optional()
+    .nullable(),
   city: z.string().trim().optional().nullable(),
   state: z.string().trim().max(2).optional().nullable(),
   zip: z.string().trim().optional().nullable(),
   seller_id: z.string().uuid().optional().nullable(),
-  origin: z.enum(['meta_ads', 'click_to_whatsapp', 'organico', 'indicacao', 'loja_fisica', 'instagram', 'outro']).default('organico'),
+  origin: z
+    .enum(['meta_ads', 'click_to_whatsapp', 'organico', 'indicacao', 'loja_fisica', 'instagram', 'outro'])
+    .default('organico'),
   tags: z.array(z.string()).optional(),
   notes: z.string().optional().nullable(),
   marketing_consent: z.boolean().default(false),
@@ -138,7 +144,10 @@ export async function setConsent(customerId: string, granted: boolean): Promise<
 export async function markContacted(customerId: string): Promise<ActionResult> {
   await requireProfile('customers.edit');
   const supabase = await createClient();
-  const { error } = await supabase.from('customers').update({ last_contact_at: new Date().toISOString() }).eq('id', customerId);
+  const { error } = await supabase
+    .from('customers')
+    .update({ last_contact_at: new Date().toISOString() })
+    .eq('id', customerId);
   if (error) return fail(error);
   return ok();
 }
