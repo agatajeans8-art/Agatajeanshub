@@ -218,17 +218,16 @@ describe('RLS', () => {
     const token = await one<{ public_token: string }>(
       `select public_token from orders where channel = 'whatsapp' and status <> 'cancelado' limit 1`,
     );
+    // sem grant em tabelas: leitura direta é recusada
+    await expect(asUser(db, null, () => q(`select id from orders`))).rejects.toThrow(/permission denied/);
+    await expect(asUser(db, null, () => q(`select id from customers`))).rejects.toThrow(/permission denied/);
     const r = await asUser(db, null, async () => ({
-      orders: await q(`select id from orders`),
-      customers: await q(`select id from customers`),
       pub: await one<{ o: { code: string; items: unknown[] } | null }>(
         `select public.get_public_order($1) o`,
         [token.public_token],
       ),
       bad: await one<{ o: unknown }>(`select public.get_public_order('x') o`),
     }));
-    expect(r.orders).toEqual([]);
-    expect(r.customers).toEqual([]);
     expect(r.pub.o?.code).toMatch(/^#\d+/);
     expect(r.pub.o?.items.length).toBeGreaterThan(0);
     expect(r.bad.o).toBeNull();
