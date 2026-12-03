@@ -352,7 +352,7 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        'inline-flex items-center gap-2 font-ui text-md font-medium text-fg',
+        'relative inline-flex items-center gap-2 font-ui text-md font-medium text-fg',
         disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer',
         className,
       )}
@@ -404,7 +404,7 @@ export function Radio({
   return (
     <label
       className={cn(
-        'inline-flex gap-2.5',
+        'relative inline-flex gap-2.5',
         description ? 'items-start' : 'items-center',
         disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer',
       )}
@@ -459,7 +459,7 @@ export function Switch({
   return (
     <label
       className={cn(
-        'inline-flex items-center gap-2.5 font-ui text-md font-medium text-fg',
+        'relative inline-flex items-center gap-2.5 font-ui text-md font-medium text-fg',
         disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer',
       )}
     >

@@ -114,7 +114,7 @@ export function MovementForm({ canAdjust }: { canAdjust: boolean; canCost: boole
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      <div className="flex flex-col gap-4 lg:col-span-2">
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         <Card title="Tipo de movimentação">
           <div className="flex flex-col gap-4">
             <SegmentedControl

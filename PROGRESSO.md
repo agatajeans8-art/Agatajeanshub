@@ -20,15 +20,23 @@ Retome lendo este arquivo e `git log`.
   KPIs do painel = soma dos pedidos pagos do seed, atribuição CTWA).
 - `next build` ok. E2E das telas públicas ok em 1440 px e 390 px (fluxos autenticados rodam com banco + credenciais).
 
-## Publicado
-- Vercel (produção, sem banco ainda): https://agatahub-jeans.vercel.app — `/login` e `/design` no ar.
-  Variáveis já cadastradas: NEXT_PUBLIC_STORE_ID, NEXT_PUBLIC_SITE_URL, CRON_SECRET, META_GRAPH_API_VERSION, META_WEBHOOK_VERIFY_TOKEN.
+## Publicado (03/12/2026)
+- **Produção:** https://agatahub-jeans.vercel.app (funções na região gru1, São Paulo).
+- **GitHub:** https://github.com/agatajeans8-art/Agatajeanshub (`main`, CI verde).
+- **Supabase:** projeto "Agata-jeans-hub" (`jbasvxjqhuxlywlittpo`, sa-east-1).
+  - 14 migrations aplicadas e registradas em `supabase_migrations.schema_migrations`.
+  - pg_cron: `agatahub-refresh-rfm` (03:00) e `agatahub-meta-capi` (5 min). Vault com URL do projeto e segredo do cron.
+  - Storage: buckets `product-images` e `payment-proofs` com policies. Realtime: `orders`, `stock_balances`.
+  - Edge Function `meta-capi` publicada (recusa sem o segredo; processa a fila com ele; chamada via pg_net ok).
+  - Seed demo: 40 REFs / 582 variações, 150 lojistas, 1.817 pedidos (6 meses), 7 usuários (`.demo-credentials.json`, fora do Git).
+  - Conferido: valor do mês no painel = soma dos pedidos pagos; saldo = ledger; nenhum saldo negativo.
+- **E2E na produção:** 17 testes passando (1440 px e 390 px): painel, entrada de estoque, PDV com Pix, pedido do
+  WhatsApp até o envio, vendedora isolada e nenhuma tela com rolagem horizontal no celular.
 
-## Para concluir a publicação (assim que as contas destravarem)
-1. Supabase: `PROJECT_REF=<ref> ./scripts/setup-remote.sh` e `npm run seed:demo`.
-2. GitHub: `gh repo create agatahub-jeans --private --source=. --remote=origin --push`.
-3. Vercel: conectar o repositório (`vercel git connect`) e adicionar NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY (+ Meta) nos 3 ambientes; redeploy.
+## Correções feitas durante a publicação
+- Grants explícitos (migration 14): projetos novos da Supabase não expõem tabelas do `public` automaticamente.
+- Layout mobile: itens de grid sem `min-width: 0` e inputs `sr-only` sem ancestral posicionado esticavam a página.
+- Supabase CLI v3 exige `--remote`: `setup-remote.sh` e scripts do npm ajustados.
 
-## Bloqueios
-- Supabase: faturas vencidas na organização (ver PENDENCIAS.md).
-- GitHub: login pendente.
+## Pendências
+Ver PENDENCIAS.md.

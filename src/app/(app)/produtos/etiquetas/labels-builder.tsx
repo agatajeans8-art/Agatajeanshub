@@ -75,7 +75,7 @@ export function LabelsBuilder({ initialProductId }: { initialProductId?: string 
           ))}
         </ul>
       </Card>
-      <div className="flex flex-col gap-4 lg:col-span-2">
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         {picked.length === 0 ? (
           <Card>
             <EmptyState

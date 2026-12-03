@@ -2,11 +2,17 @@
 
 Itens que dependem de você (ou ficaram com padrão sensato até você confirmar).
 
-## Bloqueios de conta (só você resolve)
-- [ ] **Supabase:** a organização "thlosthub's Org" tem **faturas vencidas** e a Supabase recusou criar o projeto
-      (`There are overdue invoices…`). Quite em https://supabase.com/dashboard/org/yjtnmldvppldfwbrctra/billing
-      **ou** crie uma organização nova (free) e me passe o nome. Depois rodo `scripts/setup-remote.sh`.
-- [ ] **GitHub:** concluir `gh auth login` (o código de dispositivo expira em ~15 min; peça um novo).
+## Contas e publicação
+- [x] Supabase em produção (`jbasvxjqhuxlywlittpo`). A organização "Agata Jeans" ficou vazia (limite de 2 projetos grátis).
+- [ ] **Senha do banco:** a senha informada foi recusada pelo Postgres. As migrations foram aplicadas pela API de
+      gerenciamento (login da CLI). Para usar `supabase db push` no futuro, redefina a senha em
+      *Project Settings → Database* e atualize `SUPABASE_DB_PASSWORD` no `.env.local` (nunca em arquivo versionado).
+- [ ] **Vercel ↔ GitHub (deploy automático):** instale o app da Vercel na conta agatajeans8-art liberando o repositório
+      `Agatajeanshub` (https://github.com/apps/vercel/installations/new) ou conecte essa conta do GitHub em
+      Vercel → Account Settings → Authentication. Depois: `vercel git connect`. Até lá, deploy por `vercel deploy --prod`.
+- [ ] **Repositório público:** `Agatajeanshub` está público (sem segredos versionados). Decida se deve ficar privado.
+- [ ] **Remover o demo** antes de usar de verdade: `npm run seed:clear` (pede confirmação). Depois siga
+      `docs/USUARIOS-REAIS.md`.
 
 ## Meta (integração pronta, em modo de teste/simulação até preencher)
 Cole em `.env.local` (e na Vercel/Supabase secrets — o script faz isso):
