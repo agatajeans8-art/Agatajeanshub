@@ -22,6 +22,7 @@
     "db:push": "supabase db push",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
     "seed:clear": "node --env-file=.env.local scripts/seed-demo.mjs --clear",
+    "demo:remover": "node --env-file=.env.local scripts/seed-demo.mjs --clear",
     "ci": "npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {

@@ -135,7 +135,26 @@ async function seed() {
   console.table(creds);
 }
 
-const run = process.argv.includes('--clear') ? clear : seed;
+async function clearConfirmed() {
+  // Ação irreversível: exige confirmação explícita (--sim) ou digitar REMOVER
+  if (!process.argv.includes('--sim')) {
+    const { createInterface } = await import('node:readline/promises');
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const a = await rl.question(
+      'Isto apaga TODOS os dados de demonstração e os usuários @' +
+        DOMAIN +
+        '. Digite REMOVER para confirmar: ',
+    );
+    rl.close();
+    if (a.trim() !== 'REMOVER') {
+      console.log('Cancelado.');
+      return;
+    }
+  }
+  await clear();
+}
+
+const run = process.argv.includes('--clear') ? clearConfirmed : seed;
 run().catch((e) => {
   console.error(e.message ?? e);
   process.exit(1);
