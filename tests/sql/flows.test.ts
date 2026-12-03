@@ -641,3 +641,46 @@ describe('limpeza do demo', () => {
     expect(agg.a).toBe(agg.d);
   });
 });
+
+describe('zerar a loja para uso real', () => {
+  it('reset_store_data apaga a operação e mantém loja, configurações, grades e categorias', async () => {
+    const r = await one<{ r: { pedidos_apagados: number } }>(`select public.reset_store_data($1) r`, [
+      ids.store,
+    ]);
+    expect(r.r.pedidos_apagados).toBeGreaterThanOrEqual(0);
+    const c = await one<Record<string, number>>(`
+      select (select count(*)::int from orders) orders, (select count(*)::int from order_items) items,
+             (select count(*)::int from products) products, (select count(*)::int from product_variants) variants,
+             (select count(*)::int from customers) customers, (select count(*)::int from stock_movements) movs,
+             (select count(*)::int from stock_balances) balances, (select count(*)::int from sales_daily) agg,
+             (select count(*)::int from meta_events_queue) meta, (select count(*)::int from audit_log) audit,
+             (select count(*)::int from cash_sessions) cash, (select count(*)::int from goals) goals,
+             (select count(*)::int from mv_rfm) rfm,
+             (select count(*)::int from stores) stores, (select count(*)::int from settings) settings,
+             (select count(*)::int from size_grids) grids, (select count(*)::int from categories) cats,
+             (select count(*)::int from profiles) profiles`);
+    for (const k of [
+      'orders',
+      'items',
+      'products',
+      'variants',
+      'customers',
+      'movs',
+      'balances',
+      'agg',
+      'meta',
+      'audit',
+      'cash',
+      'goals',
+      'rfm',
+    ])
+      expect(c[k], k).toBe(0);
+    expect(c.stores).toBe(1);
+    expect(c.settings).toBe(1);
+    expect(c.grids).toBeGreaterThan(0);
+    expect(c.cats).toBeGreaterThan(0);
+    expect(c.profiles).toBeGreaterThan(0);
+    const seq = await one<{ n: string }>(`select nextval('order_number_seq')::text n`);
+    expect(seq.n).toBe('1001');
+  });
+});

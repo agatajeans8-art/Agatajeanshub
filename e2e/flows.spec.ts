@@ -7,6 +7,9 @@ import { expect, test, type Page } from '@playwright/test';
 const email = process.env.E2E_ADMIN_EMAIL;
 const password = process.env.E2E_ADMIN_PASSWORD;
 test.skip(!email || !password, 'Sem credenciais de E2E');
+// estes testes CRIAM pedidos, vendas e movimentações: só rodam com liberação explícita
+// (nunca contra a produção com dados reais)
+const allowWrites = process.env.E2E_ALLOW_WRITES === '1';
 test.describe.configure({ mode: 'serial' });
 
 async function login(page: Page) {
@@ -24,6 +27,7 @@ test('painel mostra valor vendido e meta', async ({ page }) => {
 });
 
 test('entrada de estoque por grade', async ({ page }) => {
+  test.skip(!allowWrites, 'Cria dados: defina E2E_ALLOW_WRITES=1 (ambiente de teste)');
   await login(page);
   await page.goto('/estoque/movimentar');
   await page.getByPlaceholder('Buscar REF ou nome').fill('AG');
@@ -37,6 +41,7 @@ test('entrada de estoque por grade', async ({ page }) => {
 });
 
 test('venda no PDV com Pix', async ({ page, isMobile }) => {
+  test.skip(!allowWrites, 'Cria dados: defina E2E_ALLOW_WRITES=1 (ambiente de teste)');
   test.skip(isMobile, 'PDV é pensado para desktop');
   await login(page);
   await page.goto('/pdv');
@@ -59,6 +64,7 @@ test('venda no PDV com Pix', async ({ page, isMobile }) => {
 });
 
 test('pedido do WhatsApp até o envio', async ({ page, isMobile }) => {
+  test.skip(!allowWrites, 'Cria dados: defina E2E_ALLOW_WRITES=1 (ambiente de teste)');
   test.skip(isMobile, 'Fluxo completo validado no desktop');
   await login(page);
   await page.goto('/pedidos/novo');

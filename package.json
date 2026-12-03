@@ -23,6 +23,7 @@
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
     "seed:clear": "node --env-file=.env.local scripts/seed-demo.mjs --clear",
     "demo:remover": "node --env-file=.env.local scripts/seed-demo.mjs --clear",
+    "loja:zerar": "node --env-file=.env.local scripts/zerar-loja.mjs",
     "ci": "npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {

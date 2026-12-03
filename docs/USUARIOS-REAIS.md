@@ -1,37 +1,17 @@
 # Passo a passo: sair do demonstração e cadastrar a equipe real
 
-## 1. Remover os dados de demonstração
+## 1. Situação na entrega (03/12/2026)
 
-Remove pedidos, clientes, produtos, estoque, metas, eventos do Meta e os usuários `@demo.agatahub.com.br`.
-Configurações da loja, grades e categorias são mantidas.
+- Os dados de demonstração e de teste **já foram apagados**: o sistema está zerado (0 pedidos, produtos, clientes e estoque).
+- Foram mantidos: dados da loja, configurações (pedido mínimo de 10 peças, grade fechada com 5%), 5 grades de tamanho e 6 categorias.
+- A numeração de pedidos recomeça em **#1001**.
+- Para zerar de novo no futuro (irreversível): `npm run loja:zerar` (pede para digitar ZERAR).
 
-```bash
-npm run seed:clear
-# pede para digitar REMOVER (irreversível). Em automação: npm run seed:clear -- --sim
-```
+## 2. Conta de admin da dona
 
-> Produtos demo que tenham entrado em algum pedido real não são apagados: ficam **inativos**.
-
-## 2. Criar a sua conta de admin (a dona)
-
-Faça uma vez só, porque ainda não existe nenhum admin real para criar os outros:
-
-1. No painel da Supabase, abra **Authentication → Users → Add user → Create new user**.
-2. Informe o seu e-mail e uma senha forte e marque **Auto Confirm User**.
-3. Abra **User metadata** (ou edite o usuário depois de criado) e cole o JSON abaixo, trocando o nome e o WhatsApp:
-   ```json
-   {
-     "store_id": "<NEXT_PUBLIC_STORE_ID do .env.local>",
-     "full_name": "Seu nome",
-     "role": "admin",
-     "phone": "+5562999999999"
-   }
-   ```
-   O sistema cria o perfil automaticamente ao salvar.
-4. Entre em https://agatahub-jeans.vercel.app/login com esse e-mail e senha.
-
-> Se o usuário já existia sem metadados, abra o **SQL Editor** da Supabase e rode:
-> `insert into profiles (id, store_id, full_name, email, role) select id, '<STORE_ID>', 'Seu nome', email, 'admin' from auth.users where email = 'seu@email.com';`
+- Já criada: **agatajeans@gmail.com**. Entre em https://agatahub-jeans.vercel.app/login.
+- No primeiro acesso, troque a senha em **Meu perfil** (menu do avatar) por uma senha forte.
+- Se precisar de outro admin, crie em **Configurações → Usuários → Novo usuário** com o perfil _Admin_.
 
 ## 3. Cadastrar a equipe pelo próprio sistema
 

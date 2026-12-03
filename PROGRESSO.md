@@ -62,3 +62,10 @@ diários `sales_daily`/`sales_daily_items` por trigger), layout recalculando met
 `getUser` no middleware e em cada tela (`getClaims` local + perfil em cache), consultas em cascata, listas sem
 paginação (50/página), payloads grandes (alertas 353 KB → colunas mínimas), Realtime sem debounce.
 Ferramentas: `scripts/perf/measure.mjs` (produção) e `PERF_LOG=1` (tempo de cada consulta no servidor).
+
+## Entrega (03/12/2026)
+- Produção zerada para uso real (função `reset_store_data`, migration 18): 1.823 pedidos, 40 produtos, 150 clientes
+  e 24.750 movimentações de demonstração/teste apagados; 7 usuários demo removidos.
+- Mantidos: loja, configurações, grades, categorias, jobs do pg_cron, segredos do Vault, Edge Function.
+- Admin real criado: agatajeans@gmail.com. Verificado: login, painel em R$ 0,00 e 25 telas sem erro.
+- Proteções: testes E2E que criam dados exigem `E2E_ALLOW_WRITES=1`; `seed:demo` pede confirmação.

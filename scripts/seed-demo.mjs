@@ -62,6 +62,19 @@ async function clear() {
 }
 
 async function seed() {
+  // o banco de produção agora tem dados reais: popular com dados fictícios exige confirmação
+  if (!process.argv.includes('--sim')) {
+    const { createInterface } = await import('node:readline/promises');
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const a = await rl.question(
+      `Isto cria dados FICTÍCIOS (pedidos, clientes, produtos) no banco ${url}. Digite POPULAR para continuar: `,
+    );
+    rl.close();
+    if (a.trim() !== 'POPULAR') {
+      console.log('Cancelado.');
+      return;
+    }
+  }
   await rpc('bootstrap_store', { p_store: store, p_name: 'Agata Jeans Wear' });
   await sb
     .from('stores')

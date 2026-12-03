@@ -11,8 +11,9 @@ Itens que dependem de você (ou ficaram com padrão sensato até você confirmar
       `Agatajeanshub` (https://github.com/apps/vercel/installations/new) ou conecte essa conta do GitHub em
       Vercel → Account Settings → Authentication. Depois: `vercel git connect`. Até lá, deploy por `vercel deploy --prod`.
 - [ ] **Repositório público:** `Agatajeanshub` está público (sem segredos versionados). Decida se deve ficar privado.
-- [ ] **Remover o demo** antes de usar de verdade: `npm run seed:clear` (pede confirmação). Depois siga
-      `docs/USUARIOS-REAIS.md`.
+- [x] Demo removido e loja zerada em 03/12/2026. Admin real: agatajeans@gmail.com (trocar a senha no 1º acesso).
+- [ ] Preencher Configurações → Loja (razão social, CNPJ, WhatsApp) e Pagamentos (chave Pix, instruções).
+- [ ] Cadastrar a equipe, as metas, o catálogo e o estoque inicial: `docs/USUARIOS-REAIS.md`.
 
 ## Meta (integração pronta, em modo de teste/simulação até preencher)
 Cole em `.env.local` (e na Vercel/Supabase secrets — o script faz isso):
